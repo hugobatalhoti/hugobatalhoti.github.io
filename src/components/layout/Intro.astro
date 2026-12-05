@@ -1,0 +1,114 @@
+---
+/**
+ * Abertura: "o símbolo volta para casa".
+ * 1) Fundo liso. O símbolo é desenhado num gesto só: cada peça se revela na direção do traço,
+ *    uma emendando na outra (topo → direita → meio → direita → base → esquerda).
+ * 2) Pausa curta.
+ * 3) A tela se abre em duas metades pela linha do meio do símbolo (a barra central do B), o símbolo
+ *    encolhe e desliza até o lugar dele no header, e a interface monta em sequência:
+ *    foto (zoom suave) → header → nome do hero letra a letra → "Ver projetos".
+ *    Ao pousar, o nome "HUGO BATALHOTI" se abre ao lado do símbolo do header (Lockup.astro).
+ *
+ * Só na primeira visita da sessão e nunca com "menos movimento" (o script do <head> marca html.has-intro).
+ * O destino (posição e tamanho do símbolo no header) é medido por um script curto; sem ele, o símbolo só some.
+ * Tempos em tokens.css (--intro-t-*, --dur-intro, --dur-curtain).
+ */
+import { MARK } from './brand';
+
+/* ordem do traço e de onde a máscara abre em cada peça (inset de partida: cima, direita, baixo, esquerda) */
+const STROKE: { i: number; from: string }[] = [
+  { i: 5, from: '0 100% 0 0' },   // topo: da esquerda para a direita
+  { i: 2, from: '0 0 100% 0' },   // direita de cima: de cima para baixo
+  { i: 4, from: '0 0 0 100%' },   // meio: da direita para a esquerda
+  { i: 3, from: '0 0 100% 0' },   // direita de baixo: de cima para baixo
+  { i: 6, from: '0 0 0 100%' },   // base: da direita para a esquerda
+  { i: 1, from: '100% 0 0 0' },   // esquerda de baixo: de baixo para cima
+  { i: 0, from: '100% 0 0 0' },   // esquerda de cima: de baixo para cima
+];
+const order = new Map(STROKE.map((s, k) => [s.i, { k, from: s.from }]));
+---
+
+<div class="intro" aria-hidden="true" data-intro>
+  <svg class="mark" viewBox="0 0 15 19" data-intro-mark>
+    {MARK.map((d, i) => <path d={d} style={`--k:${order.get(i)!.k};--from:inset(${order.get(i)!.from})`} />)}
+  </svg>
+</div>
+
+<script is:inline>
+  // mede onde o símbolo do header está e guarda o caminho até lá (antes do frame começar a sair)
+  (function () {
+    var html = document.documentElement;
+    if (!html.classList.contains('has-intro')) return;
+    function aim() {
+      var box = document.querySelector('[data-intro]');
+      var m = document.querySelector('[data-intro-mark]');
+      var t = document.querySelector('[data-hdr] .lockup svg');
+      if (!box || !m || !t) return;
+      // ponto de partida = centro da tela da abertura (o símbolo fica centralizado nela).
+      // Não usa a posição atual do símbolo: com a viagem já começada, ela inclui o movimento.
+      var c = box.getBoundingClientRect(), b = t.getBoundingClientRect();
+      var mw = parseFloat(getComputedStyle(m).width);
+      var h = b.height, w = h * 15 / 19; // o símbolo ocupa os primeiros 15 de 131 unidades do lockup
+      // o header ainda está no ponto de partida da entrada dele (deslocado para cima): descontar
+      var tr = getComputedStyle(document.querySelector('[data-hdr]')).translate.split(' ');
+      var dx = parseFloat(tr[0]) || 0, dy = parseFloat(tr[1]) || 0;
+      m.style.setProperty('--to-x', (b.left - dx + w / 2 - (c.left + c.width / 2)) + 'px');
+      m.style.setProperty('--to-y', (b.top - dy + h / 2 - (c.top + c.height / 2)) + 'px');
+      m.style.setProperty('--to-s', String(w / mw));
+      m.classList.add('aimed');
+    }
+    function start() {
+      aim();
+      // no celular a barra do navegador some/aparece e muda a altura da tela: o centro de partida muda
+      // junto e o símbolo pousaria fora do lugar. Refaz a conta a cada mudança até a abertura terminar.
+      var vv = window.visualViewport;
+      addEventListener('resize', aim);
+      if (vv) vv.addEventListener('resize', aim);
+      setTimeout(function () {
+        removeEventListener('resize', aim);
+        if (vv) vv.removeEventListener('resize', aim);
+      }, 6000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>
+
+<style>
+  .intro { display: none; }
+  :global(html.has-intro) .intro {
+    position: fixed; inset: 0; z-index: var(--z-intro);
+    display: grid; place-items: center; pointer-events: none;
+    animation: intro-end 0s var(--ease-out) calc(var(--dur-intro) + var(--dur-curtain)) forwards;
+  }
+  /* as duas metades do fundo: se abrem pela linha do meio, como a barra central do símbolo */
+  :global(html.has-intro) .intro::before,
+  :global(html.has-intro) .intro::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 50%; background: var(--bg);
+    animation: var(--split) var(--dur-curtain) var(--ease-in-out) var(--dur-intro) forwards;
+  }
+  :global(html.has-intro) .intro::before { top: 0; --split: split-up; }
+  :global(html.has-intro) .intro::after { bottom: 0; --split: split-down; }
+
+  .mark {
+    position: relative; z-index: var(--z-base); width: var(--intro-logo); overflow: visible;
+    animation: leave var(--dur-curtain) var(--ease-in-out) var(--dur-intro) forwards;
+  }
+  /* com o destino medido: em vez de sumir, viaja até o header */
+  .mark.aimed { animation-name: go-home; }
+
+  /* cada peça: a máscara abre na direção do traço; as peças se emendam */
+  .mark path {
+    fill: var(--text);
+    clip-path: var(--from) fill-box;
+    animation: stroke var(--intro-t-piece) var(--ease-in-out) calc(var(--intro-t-start) + var(--k) * var(--intro-t-step)) forwards;
+  }
+
+  @keyframes stroke { to { clip-path: inset(0 0 0 0) fill-box; } }
+  @keyframes go-home {
+    to { translate: var(--to-x) var(--to-y); scale: var(--to-s); }
+  }
+  @keyframes leave { to { opacity: 0; scale: var(--leave-scale); } }
+  @keyframes split-up { to { translate: 0 -100%; } }
+  @keyframes split-down { to { translate: 0 100%; } }
+  @keyframes intro-end { to { visibility: hidden; } }
+</style>

@@ -1,0 +1,57 @@
+name: Astia
+order: 2
+year: "2025"
+draft: false
+color: "#D41C8A"
+onColor: "#FFFFFF"
+kind: desk
+platformIcon: monitor
+
+card:
+  desktop: ./img/astia-chair.jpg
+  mobile: ./img/astia-chair.jpg
+  position: 50% 45%
+  positionMobile: 50% 45%
+  alt:
+    pt: Notebook com o site da Astia aberto, apoiado numa poltrona rosa
+    en: Laptop showing the Astia website, resting on a pink armchair
+
+contextFirst: true
+# protótipo do site inteiro, em código (src/components/case/astia)
+sitePreview: true
+
+gallery:
+  - src: ./img/astia-laptop.jpg
+    wide: true
+    alt:
+      pt: Notebook sobre uma rocha exibindo a home do site da Astia, com destaques em magenta
+      en: Laptop on a rock showing the Astia website home page with magenta highlights
+  - src: ./img/astia-outdoor.jpg
+    size: lg
+    alt:
+      pt: Outdoor da Astia em um estacionamento, com a frase “Technology without compromise” e o símbolo em magenta
+      en: Astia billboard in a parking garage reading “Technology without compromise” with the magenta symbol
+  - src: ./img/astia-tablet.jpg
+    size: md
+    alt:
+      pt: Tablet com o site da Astia sobre uma mesa de concreto
+      en: Tablet showing the Astia website on a concrete table
+  - src: ./img/astia-phone.jpg
+    alt:
+      pt: Mão segurando um celular com a versão mobile do site da Astia
+      en: Hand holding a phone with the mobile version of the Astia website
+  - src: ./img/astia-tote.jpg
+    alt:
+      pt: Ecobag preta com o logotipo da Astia e o símbolo em magenta
+      en: Black tote bag with the Astia logotype and magenta symbol
+  - src: ./img/astia-cover.jpg
+    alt:
+      pt: "Cartão preto da Astia com a frase “The next generation of Ethereum scalability”"
+      en: "Black Astia card reading “The next generation of Ethereum scalability”"
+  - src: ./img/astia-relogio.jpg
+    size: wide
+    alt:
+      pt: Relógio no pulso exibindo um NFT da Astia
+      en: Smartwatch on a wrist showing an Astia NFT
+
+improvedIcons: [users, quote, image, target]

@@ -1,0 +1,105 @@
+---
+import Icon from '../ui/Icon.astro';
+import Lockup from './Lockup.astro';
+import { WORD } from './brand';
+import { t, path, type Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
+import { getCases } from '../../lib/cases';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const home = path(lang, '/');
+const cases = await getCases(lang);
+const year = new Date().getFullYear();
+const socials = [
+  { href: SITE.whatsapp, label: 'WhatsApp', icon: 'whatsapp' },
+  { href: SITE.instagram.url, label: 'Instagram', icon: 'instagram' },
+  { href: SITE.linkedin, label: 'LinkedIn', icon: 'linkedin' },
+  { href: SITE.behance, label: 'Behance', icon: 'behance' },
+  { href: SITE.tiktok, label: 'TikTok', icon: 'tiktok' },
+].filter((s) => s.href);
+---
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <Lockup href={home} label={d.a11y.homeFoot} size="lg" />
+        <p>{d.foot.tag}</p>
+        <span class="badge"><b></b><span>{d.hero.badge}</span></span>
+      </div>
+      <div class="foot-cols">
+        <div>
+          <h2>{d.foot.nav}</h2>
+          <ul>
+            <li><a href={home}>{d.foot.home}</a></li>
+            <li><a href={`${home}#work`}>{d.nav.work}</a></li>
+            <li><a href={`${home}#about`}>{d.nav.about}</a></li>
+            <li><a href={`${home}#services`}>{d.nav.services}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Cases</h2>
+          <ul>
+            {cases.map((c) => <li><a href={path(lang, `/cases/${c.slug}`)}><Icon name="arrow-up-right" />{c.data.name}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>{d.foot.social}</h2>
+          <ul>
+            {
+              socials.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener">
+                    <Icon name={s.icon} />{s.label}<span class="sr-only">{d.a11y.newTab}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-word" aria-hidden="true">
+      <svg viewBox="23.2 6.2 106.9 9.15" data-foot-word><path d={WORD} fill="currentColor" /></svg>
+    </div>
+
+    <div class="foot-bot">
+      <span>© {year} Hugo Batalhoti · {d.foot.rights}</span>
+      <span><Icon name="clock" />{d.foot.time} <time data-clock data-tz={SITE.timeZone}>--:--</time></span>
+      <a class="btn btn-secondary btn-sm" href="#top" data-to-top><span>{d.foot.top}</span><Icon name="arrow-up" /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { border-top: var(--border-w) solid var(--border); padding: clamp(var(--s-7), 9vh, var(--s-9)) 0 var(--s-5); overflow: hidden; }
+  .foot-top { display: grid; gap: var(--s-7); }
+  .foot-brand p { margin: var(--s-4) 0; color: var(--text-muted); font-size: var(--fs-sm); max-width: var(--measure-narrow); }
+  .foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); }
+  h2 { margin: 0 0 var(--s-3); font: var(--fw-medium) var(--fs-xs) / 1 var(--font-display); color: var(--text-subtle); }
+  ul { display: grid; }
+  a:not(.btn), button {
+    display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--control-md);
+    font-size: var(--fs-sm); color: var(--text-muted);
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+  .foot-cols a:hover, .foot-cols button:hover { color: var(--text); }
+  .foot-cols :global(.i) { width: var(--icon-xs); height: var(--icon-xs); }
+  .foot-word { margin-top: clamp(var(--s-8), 14vh, var(--s-10)); overflow: hidden; color: var(--text); }
+  .foot-word svg { width: 100%; height: auto; }
+  :global(html.js) .foot-word svg { transform: translateY(100%); opacity: 0; }
+  .foot-bot {
+    display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); justify-content: space-between; align-items: center;
+    margin-top: var(--s-4); padding-top: var(--s-4); border-top: var(--border-w) solid var(--border);
+    font-size: var(--fs-xs); color: var(--text-muted);
+  }
+  .foot-bot > span { display: inline-flex; align-items: center; gap: var(--s-2); }
+  time { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  @media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .foot-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+  @media (prefers-reduced-motion: reduce) { :global(html.js) .foot-word svg { transform: none; opacity: 1; } }
+</style>

@@ -1,0 +1,176 @@
+/* =========================================================
+   UI — primitivos do design system (usados em todo o site)
+   ========================================================= */
+
+/* ---------- PÍLULA: etiqueta de seção, chip, selo e pílula sobre imagem ----------
+   Uma forma só: mesma altura, fonte, espaço e ícone. Muda apenas a cor:
+   .tag/.chip/.badge = superfície do tema · .pill = vidro sobre foto (igual nos dois temas).
+   Ícone sempre na cor do texto (branco no escuro). Única cor: o verde de "disponível"
+   e a cor do projeto na pílula de plataforma da LISTA de projetos (lá ela diferencia um do outro). */
+.tag, .chip, .badge, .pill {
+  display: inline-flex; align-items: center; gap: var(--pill-gap);
+  height: var(--pill-h); padding: 0 var(--pill-pad) 0 var(--pill-pad-icon);
+  border: var(--border-w) solid var(--border); border-radius: var(--r-pill);
+  font: var(--fw-regular) var(--fs-xs) / 1 var(--font-text); white-space: nowrap;
+  color: var(--text-muted); background: var(--bg-elev);
+}
+.tag:not(:has(.i, b)), .chip:not(:has(.i, b)) { padding-left: var(--pill-pad); }  /* sem ícone: lados iguais */
+.tag .i, .chip .i, .badge .i, .pill .i {
+  width: var(--pill-icon); height: var(--pill-icon); stroke-width: var(--icon-stroke); color: var(--text);
+}
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+/* chip clicável (só em role="tab"): troca o grupo mostrado; o ativo inverte as cores */
+.chip[role="tab"] { cursor: pointer; transition: border-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), background var(--dur-hover) var(--ease-out); }
+.chip[role="tab"]:hover { border-color: var(--border-strong); color: var(--text); }
+.chip[role="tab"][aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.chip[role="tab"][aria-selected="true"] .i { color: var(--bg); }
+/* selo: a bolinha ocupa o mesmo lugar do ícone */
+.badge b {
+  width: var(--pill-dot); height: var(--pill-dot); margin-inline: calc((var(--pill-icon) - var(--pill-dot)) / 2);
+  flex: none; border-radius: var(--r-pill); background: var(--ok);
+  box-shadow: 0 0 0 0 var(--ok-glow); animation: pulse var(--dur-pulse) infinite;
+}
+@keyframes pulse {
+  70% { box-shadow: 0 0 0 var(--pill-dot) transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .badge b { animation: none; } }
+/* sobre foto ou capa */
+.pill {
+  color: var(--on-media); border-color: var(--on-media-border); background: var(--media-glass);
+  -webkit-backdrop-filter: blur(var(--blur-pill)); backdrop-filter: blur(var(--blur-pill));
+}
+.pill .i { color: var(--pc, var(--on-media)); }
+
+.sec-head { display: grid; gap: var(--s-3); justify-items: start; margin-bottom: clamp(var(--s-6), 5vh, var(--s-7)); }
+.sec-head h2 { font-size: var(--fs-2xl); }
+/* subtítulo: tudo que vem abaixo de um título. Inter em cinza, sem disputar com o título */
+.sec-head p, .sub {
+  font: var(--fw-regular) var(--fs-sub) / var(--lh-body) var(--font-sub);
+  color: var(--text-muted); max-width: var(--measure); text-wrap: pretty;
+}
+
+/* ---------- botões: sempre pílula; hover preenche de baixo para cima ---------- */
+.btn {
+  --h: var(--control-lg);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  height: var(--h); padding: 0 var(--s-5);
+  border-radius: var(--r-pill); border: var(--border-w) solid transparent;
+  font: var(--fw-medium) var(--fs-sm) / 1 var(--font-display);
+  white-space: nowrap; position: relative; overflow: hidden; isolation: isolate;
+  transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), scale var(--dur-micro) var(--ease-out);
+}
+.btn::before {
+  content: ""; position: absolute; inset: calc(var(--border-w) * -1); z-index: var(--z-behind);
+  border-radius: inherit; transform: translateY(102%);
+  transition: transform var(--dur-fill) var(--ease-out);
+}
+.btn:hover::before, .btn:focus-visible::before, .btn.is-hover::before { transform: none; }
+.btn .i { stroke-width: var(--icon-stroke-strong); transition: transform var(--dur-fill) var(--ease-out); }
+.btn:hover .i-go, .btn.is-hover .i-go { transform: translateX(var(--nudge)); }
+.btn:hover .i-up, .btn.is-hover .i-up { transform: rotate(45deg); }
+
+.btn-primary { color: var(--text-inverse); }
+/* primário: o preenchimento é o próprio fundo (degradê que sobe), numa camada só.
+   Com duas camadas, o branco do fundo vazava no serrilhado da curva e parecia uma borda clara. */
+.btn-primary {
+  background: linear-gradient(to top, var(--btn-primary-hover) 50%, var(--text) 50%) 0 0 / 100% 204% no-repeat;
+  background-origin: border-box; /* medido pela borda: sem lasca clara em cima nem nas laterais */
+  transition: color var(--dur-hover) var(--ease-out), background-position var(--dur-fill) var(--ease-out), scale var(--dur-micro) var(--ease-out);
+}
+.btn-primary::before { content: none; }
+.btn-primary:hover, .btn-primary:focus-visible, .btn-primary.is-hover { color: var(--on-brand); background-position: 0 100%; }
+.btn-secondary { border-color: var(--border); color: var(--text); }
+.btn-secondary::before { background: var(--text); }
+.btn-secondary:hover, .btn-secondary:focus-visible, .btn-secondary.is-hover { color: var(--text-inverse); border-color: var(--text); }
+
+/* texto: ação discreta, sem caixa. A linha entra pela esquerda no hover (igual ao menu) */
+.btn-text {
+  --h: auto; padding: 0; border: 0; overflow: visible; color: var(--text-muted);
+  transition: color var(--dur-hover) var(--ease-out), scale var(--dur-micro) var(--ease-out);
+}
+.btn-text::before {
+  inset: auto 0 calc(var(--s-1) * -1) 0; height: var(--border-w); background: currentColor; border-radius: 0;
+  transform: scaleX(0); transform-origin: right center; transition: transform var(--dur-fill) var(--ease-out);
+}
+.btn-text:hover, .btn-text:focus-visible, .btn-text.is-hover { color: var(--text); }
+.btn-text:hover::before, .btn-text:focus-visible::before, .btn-text.is-hover::before { transform: scaleX(1); transform-origin: left center; }
+
+/* pressionado (clique e segurar): afunda um pouco */
+.btn:active, .btn.is-active, .ibtn:active, .ibtn.is-active { scale: var(--press-scale); }
+/* foco pelo teclado (Tab): anel azul de seleção, afastado da borda */
+.btn:focus-visible, .btn.is-focus, .ibtn:focus-visible, .ibtn.is-focus {
+  outline: var(--focus-w) solid var(--sel); outline-offset: var(--focus-offset);
+}
+/* desativado: apagado, sem hover e sem clique */
+.btn:disabled, .btn[aria-disabled="true"], .ibtn:disabled, .ibtn[aria-disabled="true"] {
+  opacity: var(--disabled-opacity); cursor: not-allowed; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .btn:active, .btn.is-active, .ibtn:active, .ibtn.is-active { scale: none; } }
+.btn-lg { --h: var(--control-xl); padding: 0 var(--s-6); font-size: var(--fs-md); }
+.btn-sm { --h: var(--control-sm); padding: 0 var(--s-4); font-size: var(--fs-xs); }
+
+/* botão só com ícone */
+.ibtn {
+  width: var(--control-md); height: var(--control-md);
+  border: var(--border-w) solid var(--border); border-radius: var(--r-pill);
+  display: grid; place-items: center;
+  transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), scale var(--dur-micro) var(--ease-out);
+}
+.ibtn:hover, .ibtn.is-hover { border-color: var(--border-strong); background: var(--bg-elev); }
+.ibtn .i { stroke-width: var(--icon-stroke-strong); }
+
+/* caixa de ícone */
+.ibox {
+  width: var(--ibox-md); height: var(--ibox-md); flex: none;
+  border-radius: var(--r-sm); border: var(--border-w) solid var(--border); background: var(--bg-elev);
+  display: grid; place-items: center;
+}
+
+/* ---------- cards que seguem o cursor (hero · sobre/serviços · contato) ----------
+   Zona: [data-follow] · card: [data-follow-card]. O cursors.ts escreve --hx/--hy no card e
+   marca data-on na zona enquanto o mouse está nela. No toque, só o card do hero aparece. */
+[data-follow] { position: relative; }
+[data-follow-card] {
+  position: absolute; left: 0; top: 0; z-index: var(--z-above); pointer-events: none;
+  translate: var(--hx, 50%) var(--hy, 50%);
+}
+[data-follow-card] > * {
+  opacity: 0; transform: translate(var(--s-4), var(--s-4)) scale(.9); transform-origin: 0 0;
+  transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-fill) var(--ease-out);
+}
+[data-follow][data-on] [data-follow-card] > * { opacity: 1; transform: translate(var(--s-4), var(--s-4)); }
+@media (hover: none), (pointer: coarse) { [data-follow-card] { display: none; } }
+
+/* base dos cards: Inter, tamanho fixo em px; cores por token (claro/escuro em tokens.css) */
+.glass-card, .avail-card {
+  box-sizing: border-box; border-radius: var(--hello-r); box-shadow: none;
+  font-family: var(--font-sub); color: var(--hello-fg); -webkit-font-smoothing: antialiased;
+}
+/* vidro (cards 1 e 3) */
+.glass-card {
+  border: var(--border-w) solid var(--hello-edge); background: var(--hello-bg);
+  backdrop-filter: blur(var(--hello-blur)); -webkit-backdrop-filter: blur(var(--hello-blur));
+}
+/* modelo "título em cima, descrição embaixo" (hero e contato) */
+.hello-in {
+  display: flex; flex-direction: column; justify-content: space-between;
+  width: var(--hello-w); height: var(--hello-h); padding: var(--hello-pad);
+}
+/* tokens de texto: title · body (+ strong) · meta */
+.hello-t { font-size: var(--hello-t-size); font-weight: var(--fw-semibold); line-height: var(--hello-t-lh); letter-spacing: var(--hello-t-tracking); color: var(--hello-fg); }
+.hello-d { max-width: var(--hello-d-w); font-size: var(--hello-d-size); font-weight: var(--fw-medium); line-height: var(--hello-d-lh); letter-spacing: var(--hello-d-tracking); color: var(--hello-muted); }
+.hello-t-lg { font-size: var(--hello-t-lg); line-height: var(--hello-t-lg-lh); }  /* "Olá!" do card 1, maior que os outros títulos */
+.hello-d-wide { max-width: none; }  /* card 1: usa toda a largura interna e só quebra no limite */
+.hello-d strong { color: var(--hello-fg); font-weight: var(--fw-semibold); }
+.hello-m { font-size: var(--hello-m-size); font-weight: var(--fw-medium); line-height: var(--hello-m-lh); letter-spacing: 0; color: var(--hello-meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- seções ---------- */
+.sec { padding: var(--section-y) 0; }
+.sec + .sec { border-top: var(--border-w) solid var(--border); }
+
+/* ---------- telas com versão clara e escura (case Foldfy) ----------
+   A página mostra só a do tema do site; a outra fica escondida e não é baixada (imagens lazy). */
+.th-l { display: none !important; }
+html[data-mode="light"] .th-d { display: none !important; }
+html[data-mode="light"] .th-l { display: contents !important; }

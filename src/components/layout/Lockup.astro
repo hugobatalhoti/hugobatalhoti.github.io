@@ -1,0 +1,31 @@
+---
+import { WORD, MARK } from './brand';
+interface Props { href: string; label: string; size?: 'md' | 'lg' }
+const { href, label, size = 'md' } = Astro.props;
+---
+
+<a class:list={['lockup', size]} href={href} aria-label={label}>
+  <svg viewBox="0 0 131 19" aria-hidden="true">
+    <path class="lk-word" d={WORD} fill="currentColor" />
+    {MARK.map((d) => <path class="lk-mark" d={d} fill="currentColor" />)}
+  </svg>
+</a>
+
+<style>
+  .lockup { display: inline-flex; align-items: center; color: var(--text); height: var(--control-md); }
+  svg { height: var(--logo-h); width: auto; }
+  .lg svg { height: var(--logo-h-lg); }
+
+  /* abertura (Intro.astro): o símbolo do header só aparece quando o da abertura pousa nele;
+     em seguida o nome se abre da esquerda para a direita, saindo do símbolo */
+  :global(html.has-intro [data-hdr]) .lk-mark {
+    opacity: 0;
+    animation: lk-show 0s var(--ease-out) calc(var(--dur-intro) + var(--dur-curtain)) forwards;
+  }
+  :global(html.has-intro [data-hdr]) .lk-word {
+    clip-path: inset(0 100% 0 0) fill-box;
+    animation: lk-open var(--dur-fill) var(--ease-out) calc(var(--dur-intro) + var(--dur-curtain)) forwards;
+  }
+  @keyframes lk-show { to { opacity: 1; } }
+  @keyframes lk-open { to { clip-path: inset(0 0 0 0) fill-box; } }
+</style>

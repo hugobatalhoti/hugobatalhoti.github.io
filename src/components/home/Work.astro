@@ -1,0 +1,17 @@
+---
+import WorkList from '../ui/WorkList.astro';
+import { t, type Lang } from '../../i18n/ui';
+import { getCases } from '../../lib/cases';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const cases = await getCases(lang);
+---
+
+<section class="sec work" id="work" aria-labelledby="workH">
+  <div class="container">
+    <h2 class="sr-only" id="workH">{d.work.h}</h2>
+    <WorkList cases={cases} lang={lang} />
+  </div>
+</section>

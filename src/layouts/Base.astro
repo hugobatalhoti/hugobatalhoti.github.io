@@ -1,0 +1,233 @@
+---
+import fs from 'node:fs';
+import nodePath from 'node:path';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/inter/wght.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/ui.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Intro from '../components/layout/Intro.astro';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  altPath: { pt: string; en: string };
+  intro?: boolean;
+  ogImage?: string;
+}
+const { lang, title, description, altPath, intro = false, ogImage } = Astro.props;
+const d = t(lang);
+const pageTitle = title ? `${title} · Hugo Batalhoti` : d.meta.title;
+const desc = description ?? d.meta.description;
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(Astro.url.pathname, site).href;
+
+/*
+ * Blauer Nue: coloque os .woff2 em public/fonts com "BlauerNue" no nome, ex.:
+ *   BlauerNue-Regular.woff2 (400), BlauerNue-Medium.woff2 (500), BlauerNue-SemiBold.woff2 (600)
+ *   ou um único BlauerNue-Variable.woff2.
+ * O @font-face só é gerado para os arquivos que existirem (sem 404). Enquanto não houver,
+ * o site usa Archivo como reserva.
+ */
+const WEIGHTS: [RegExp, string][] = [
+  [/variable|\[wght\]/i, '100 900'],
+  [/extrabold/i, '800'],
+  [/semibold|demibold/i, '600'],
+  [/bold/i, '700'],
+  [/medium/i, '500'],
+  [/light/i, '300'],
+  [/regular|book|normal/i, '400'],
+];
+const fontDir = nodePath.join(process.cwd(), 'public', 'fonts');
+const fontFiles = fs.existsSync(fontDir) ? fs.readdirSync(fontDir).filter((f) => /blauer.*\.(woff2|ttf)$/i.test(f)) : [];
+const faces = fontFiles.map((file) => ({
+  file,
+  weight: WEIGHTS.find(([re]) => re.test(file))?.[1] ?? '400',
+  italic: /italic/i.test(file),
+}));
+const fontCss = faces
+  .map(
+    (f) =>
+      `@font-face{font-family:"Blauer Nue";src:url("/fonts/${f.file}") format("${f.file.endsWith('.ttf') ? 'truetype' : 'woff2'}");font-weight:${f.weight};font-style:${f.italic ? 'italic' : 'normal'};font-display:swap}`,
+  )
+  .join('');
+const woff = faces.filter((f) => !f.italic && f.file.endsWith('.woff2'));
+const preload = woff.find((f) => f.weight === '600' || f.weight.includes(' ')) ?? woff[0];
+---
+
+<!doctype html>
+<html lang={d.meta.htmlLang} data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={new URL(altPath.pt, site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(altPath.en, site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(altPath.pt, site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={d.meta.locale} />
+    <meta property="og:image" content={new URL(ogImage ?? '/og.jpg', site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B0B0B" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F2F1ED" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {preload && <link rel="preload" href={`/fonts/${preload.file}`} as="font" type="font/woff2" crossorigin />}
+    {fontCss && <style is:inline set:html={fontCss} />}
+    <!-- a primeira pintura espera o fim do body: dá tempo de restaurar a posição na troca de idioma -->
+    <link rel="expect" href="#vt-ready" blocking="render" />
+
+
+    <!-- tema e intro antes da primeira pintura (sem piscar) -->
+    <script is:inline define:vars={{ intro }}>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var m = localStorage.getItem('hb-mode');
+          if (m === 'light' || m === 'dark') d.dataset.mode = m;
+          else if (matchMedia('(prefers-color-scheme: light)').matches) d.dataset.mode = 'light'; // 1ª visita: segue o sistema
+          // veio da troca PT/EN: a página nova chega pronta, na mesma posição
+          if (sessionStorage.getItem('hb-lang')) d.classList.add('lang-swap', 'lang-still');
+        } catch (e) {}
+        // links antigos do protótipo (#vault, #astia, #nexus) → nova rota
+        var h = location.hash.slice(1);
+        if (intro && /^(vault|astia|nexus)$/.test(h)) {
+          location.replace((location.pathname.startsWith('/en') ? '/en' : '') + '/cases/' + h + '/');
+          return;
+        }
+        var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (intro && !rm && !h && !(performance.getEntriesByType('navigation')[0] || {}).type?.match?.(/back_forward|reload/)) {
+          try {
+            if (sessionStorage.getItem('hb-intro') !== '1') {
+              d.classList.add('has-intro');
+              sessionStorage.setItem('hb-intro', '1');
+            }
+          } catch (e) {}
+        }
+      })();
+    </script>
+    <!--
+      Morph da capa entre páginas (View Transitions entre documentos).
+      Só um elemento por página pode ter o nome "cover": ele é escolhido na hora da navegação.
+      Precisa estar no <head> para o "pagereveal" ser registrado antes da primeira pintura.
+    -->
+    <script is:inline>
+      (function () {
+        if (!('onpagereveal' in window)) return;
+        var slugOf = function (u) { var m = new URL(u, location.href).pathname.match(/\/cases\/([^/]+)/); return m ? m[1] : null; };
+        var mark = function (el, vt) {
+          if (!el || !vt) return;
+          el.style.viewTransitionName = 'cover';
+          vt.finished.finally(function () { el.style.viewTransitionName = ''; });
+        };
+        addEventListener('pageswap', function (e) {
+          if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+          var to = slugOf(e.activation.entry.url), here = slugOf(location.href), el = null;
+          if (to && to === here) el = document.querySelector('[data-case-cover] .cover');
+          else if (to) el = document.querySelector('[data-case-link="' + to + '"] .cover');
+          else if (here) el = document.querySelector('[data-case-cover] .cover');
+          mark(el, e.viewTransition);
+        });
+        addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          var act = window.navigation && navigation.activation;
+          var from = act && act.from && slugOf(act.from.url), here = slugOf(location.href), el = null;
+          if (here) el = document.querySelector('[data-case-cover] .cover');
+          else if (from) el = document.querySelector('[data-case-link="' + from + '"] .cover');
+          mark(el, e.viewTransition);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip btn btn-primary btn-sm" href="#main">{d.a11y.skip}</a>
+    {intro && <Intro />}
+    <div class="vc" data-view-cursor aria-hidden="true"><span>{d.work.view}</span></div>
+    <div class="you" data-you-cursor aria-hidden="true">{d.hero.you}</div>
+
+    <Header lang={lang} altPath={altPath} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <div class="toast" role="status" aria-live="polite" data-toast
+      data-copied={d.contact.copied} data-nocopy={d.contact.nocopy} data-hexcopied={d.case.hexcopied}></div>
+
+    <!--
+      Troca PT/EN: volta para o mesmo trecho da página e já marca como vistos os elementos
+      da tela, antes da primeira pintura (a transição entre páginas captura este estado).
+    -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (!d.classList.contains('lang-swap')) return;
+        var a = null;
+        try { a = JSON.parse(sessionStorage.getItem('hb-lang')); sessionStorage.removeItem('hb-lang'); } catch (e) {}
+        if (a) {
+          var el = a.idx >= 0 ? document.querySelectorAll('main section')[a.idx] : null;
+          var y = el ? el.getBoundingClientRect().top + scrollY - a.off : (a.ratio || 0) * (d.scrollHeight - innerHeight);
+          window.scrollTo(0, Math.max(0, y));
+          window.__hbLang = a;
+        }
+        var vh = innerHeight;
+        document.querySelectorAll('[data-rv], [data-split], [data-stack] .proj').forEach(function (e) {
+          if (e.getBoundingClientRect().top < vh * 0.96) e.classList.add('in');
+        });
+        // mesma conta do ScrollTrigger da leitura (início: topo a 80%, fim: base a 55%)
+        document.querySelectorAll('[data-words]').forEach(function (p) {
+          var r = p.getBoundingClientRect();
+          var k = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (r.height + vh * 0.25)));
+          var w = p.querySelectorAll('.wd'), n = Math.round(k * w.length);
+          for (var i = 0; i < n; i++) w[i].classList.add('on');
+        });
+      })();
+    </script>
+    <div id="vt-ready" hidden></div>
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* cursores (só com mouse) e toast */
+  .vc, .you {
+    position: fixed; left: 0; top: 0; pointer-events: none; opacity: 0;
+    border-radius: var(--r-pill); font: var(--fw-medium) var(--fs-xs) / 1 var(--font-display);
+  }
+  .vc {
+    z-index: var(--z-cursor-case); display: flex; align-items: center; gap: var(--pill-gap);
+    height: var(--pill-h); padding: 0 var(--pill-pad); background: var(--cc, var(--white)); color: var(--ct, var(--gray-1000));
+    transition: opacity var(--dur-micro) var(--ease-out);
+  }
+  .you {
+    z-index: var(--z-cursor); padding: var(--s-1) var(--s-2);
+    background: var(--text); color: var(--text-inverse);
+    transition: opacity var(--dur-micro);
+  }
+  .vc.on, .you.on { opacity: 1; }
+  @media (hover: none), (pointer: coarse) { .vc, .you { display: none; } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: var(--s-5); z-index: var(--z-toast);
+    display: flex; align-items: center; gap: var(--s-2); max-width: calc(100vw - 2 * var(--s-4));
+    padding: var(--s-3) var(--s-5); border-radius: var(--r-pill);
+    background: var(--text); color: var(--text-inverse);
+    font: var(--fw-medium) var(--fs-sm) / var(--lh-snug) var(--font-display);
+    transform: translate(-50%, calc(100% + var(--s-6))); visibility: hidden;
+    transition: transform var(--dur-fill) var(--ease-out), visibility 0s var(--dur-fill);
+  }
+  .toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform var(--dur-fill) var(--ease-out); }
+</style>

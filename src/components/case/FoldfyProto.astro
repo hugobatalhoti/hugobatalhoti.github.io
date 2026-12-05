@@ -1,0 +1,191 @@
+---
+/**
+ * Protótipo navegável do Foldfy (sistema web, feito só para computador).
+ * Computador (≥ 960): texto em cima e a tela do sistema numa moldura na largura da seção.
+ * Abaixo disso: capa com "Toque para navegar"; abre em tela cheia, com a tela inteira reduzida e o aviso para girar o celular.
+ * Menu lateral e cabeçalho ficam fixos; nas páginas longas só o conteúdo rola. Cada tela tem a versão clara e a escura
+ * e segue o tema do site. Dados em foldfy/proto.ts; comportamento em src/scripts/foldfy-proto.ts.
+ */
+import type { ImageMetadata } from 'astro';
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import Pic from '../ui/Pic.astro';
+import { t as dict, type Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
+import { PAGES, MAIN, HEADER, CONTENT, MODALS, sideRect, W, H, type Rect, type Hot } from './foldfy/proto';
+
+interface Props { lang: Lang; name: string; color: string }
+const { lang, name, color } = Astro.props;
+const d = dict(lang).case.fproto;
+
+const telas = import.meta.glob<{ default: ImageMetadata }>('../../content/cases/foldfy/telas/*.webp', { eager: true });
+const rolagem = import.meta.glob<{ default: ImageMetadata }>('../../content/cases/foldfy/proto/*.webp', { eager: true });
+const img = (set: typeof telas, file: string) => {
+  const hit = Object.entries(set).find(([k]) => k.endsWith(`/${file}.webp`));
+  if (!hit) throw new Error(`Foldfy: imagem ausente ${file}`);
+  return hit[1].default;
+};
+const tela = (slug: string, t: 'd' | 'l') => img(telas, `${slug}-${t}`);
+const roll = (slug: string, t: 'd' | 'l') => img(rolagem, `${slug}-rolagem-${t}`);
+
+/** posição em unidades da tela (--u = 1px do Figma na escala em que a moldura aparece) */
+const box = ([x, y, w, h]: Rect, dx = 0, dy = 0) => `left:calc(${x - dx}*var(--u));top:calc(${y - dy}*var(--u));width:calc(${w}*var(--u));height:calc(${h}*var(--u))`;
+const label = (h: Hot) => (lang === 'en' ? h.en : h.pt);
+const SIZES = '(min-width: 960px) min(86rem, 92vw), 100vw';
+const WIDTHS = [960, 1600, 2400, 3200];
+---
+
+<section class="blk container fp" aria-labelledby="fpH" data-fproto style={`--fp-accent:${color}`}>
+  <div class="fp-tx">
+    <div class="fp-head">
+      <Tag icon="monitor" text={d.tag} />
+      <h2 id="fpH">{d.title}</h2>
+      <p>{d.text}</p>
+    </div>
+    <div class="fp-act">
+      {SITE.foldfyUrl
+        ? <a class="btn btn-primary btn-sm" href={SITE.foldfyUrl} target="_blank" rel="noopener"><span>{d.cta}</span></a>
+        : <a class="btn btn-primary btn-sm" role="link" aria-disabled="true"><span>{d.cta}</span></a>}
+      <button class="btn btn-secondary btn-sm" type="button" data-fp-reset><Icon name="rotate-ccw" /><span>{d.reset}</span></button>
+    </div>
+  </div>
+
+  <div class="fp-frame" data-fp-frame>
+    <div class="fa" data-fp-app tabindex="-1" role="region" aria-label={`${d.region} · ${name}`} lang="pt-BR">
+      {PAGES.map((p, i) => (
+        <div class="fa-pg" data-fp-page={p.id} hidden={i > 0}>
+          <Pic src={tela(p.id, 'd')} class="th-d" alt={`${name} · ${lang === 'en' ? p.en : p.pt}`} widths={WIDTHS} sizes={SIZES} />
+          <Pic src={tela(p.id, 'l')} class="th-l" alt={`${name} · ${lang === 'en' ? p.en : p.pt}`} widths={WIDTHS} sizes={SIZES} />
+          {p.tall && (
+            <div class="fa-roll" style={box(MAIN)} data-fp-roll data-lenis-prevent>
+              <div class="fa-canvas" style={`height:calc(${p.tall}*var(--u))`}>
+                <Pic src={roll(p.id, 'd')} class="th-d" alt="" widths={WIDTHS} sizes={SIZES} />
+                <Pic src={roll(p.id, 'l')} class="th-l" alt="" widths={WIDTHS} sizes={SIZES} />
+                {(CONTENT[p.id] ?? []).map((h) => (
+                  <button class="fa-hot" type="button" style={box(h.r, MAIN[0], MAIN[1])} data-fp-go={h.to} aria-label={label(h)}></button>
+                ))}
+              </div>
+            </div>
+          )}
+          {!p.tall && (CONTENT[p.id] ?? []).map((h) => (
+            <button class="fa-hot" type="button" style={box(h.r)} data-fp-go={h.to} aria-label={label(h)}></button>
+          ))}
+        </div>
+      ))}
+      <nav class="fa-fixed" aria-label={d.menu}>
+        {PAGES.map((p, i) => (
+          <button class="fa-hot" type="button" style={box(sideRect(i))} data-fp-go={p.id} aria-current={i === 0 ? 'page' : undefined}>
+            <span class="sr-only">{lang === 'en' ? p.en : p.pt}</span>
+          </button>
+        ))}
+        {HEADER.map((h) => (
+          <button class="fa-hot" type="button" style={box(h.r)} data-fp-go={h.to} aria-label={label(h)}></button>
+        ))}
+      </nav>
+      {Object.entries(MODALS).map(([slug, m]) => (
+        <div class:list={['fa-modal', m.at && 'fa-pop']} data-fp-modal={slug} hidden role="dialog" aria-modal="true">
+          <div class="fa-dim" data-fp-go="close"></div>
+          <div class:list={['fa-box', m.r === 0 && 'fa-free']} style={(m.at ? box([m.at[0], m.at[1], m.w, m.h]) : `width:calc(${m.w}*var(--u));height:calc(${m.h}*var(--u))`) + `;--r:${m.r ?? 24}`}>
+            <Pic src={tela(slug, 'd')} class="th-d" alt="" widths={[640, 960, 1600, 2400]} sizes="(min-width: 960px) 60rem, 90vw" />
+            <Pic src={tela(slug, 'l')} class="th-l" alt="" widths={[640, 960, 1600, 2400]} sizes="(min-width: 960px) 60rem, 90vw" />
+            {m.links.map((h) => (
+              <button class="fa-hot" type="button" style={box(h.r)} data-fp-go={h.to} aria-label={label(h)}></button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="fp-hint" data-fp-hint aria-hidden="true"><span class="badge fp-chip"><b></b>{d.hint}</span></div>
+  </div>
+
+  <button class="fp-card" type="button" data-fp-open data-rv>
+    <span class="fp-cover">
+      <Pic src={tela('dash', 'd')} class="th-d" alt="" widths={[480, 800, 1200]} sizes="92vw" />
+      <Pic src={tela('dash', 'l')} class="th-l" alt="" widths={[480, 800, 1200]} sizes="92vw" />
+    </span>
+    <span class="badge fp-chip fp-tap"><b></b>{d.tap}</span>
+  </button>
+  <p class="fp-note"><Icon name="info" />{d.warn}</p>
+  <noscript><p>{d.nojs}</p></noscript>
+  <span class="sr-only" data-fp-live aria-live="polite"></span>
+
+  <dialog class="fp-dlg" data-fp-dlg aria-label={`${d.region} · ${name}`}>
+    <div class="fp-bar">
+      <span>{name}</span>
+      <button class="btn btn-secondary btn-sm" type="button" data-fp-close><Icon name="x" /><span>{d.close}</span></button>
+    </div>
+    <div class="fp-dbody" data-fp-dbody>
+      <p class="fp-rotate"><Icon name="smartphone" />{d.rotate}</p>
+    </div>
+  </dialog>
+</section>
+
+<style define:vars={{ ratio: `${W} / ${H}` }}>
+  .fp { padding-top: var(--case-gap); }
+  /* cabeçalho: texto à esquerda e os dois botões empilhados à direita, alinhados pela base */
+  .fp-tx { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s-6); margin-bottom: var(--s-7); }
+  .fp-head { display: grid; justify-items: start; gap: var(--s-4h); flex: 1 1 var(--measure); max-width: var(--measure-proto); }
+  /* Conhecer a Foldfy (principal) em cima, Reiniciar protótipo (secundário) embaixo, mesma largura */
+  .fp-act { display: grid; gap: var(--s-3); flex: 0 0 auto; }
+  @media (max-width: 640px) { .fp-act { flex-basis: 100%; } }
+  /* aviso discreto embaixo do protótipo */
+  .fp-note { display: flex; align-items: center; justify-content: center; gap: var(--s-2); margin-top: var(--s-4); font-size: var(--fs-xs); }
+  h2 { font: var(--fw-semibold) var(--fs-proto) / var(--lh-read) var(--font-display); font-stretch: var(--stretch-ui); letter-spacing: var(--tracking-read); text-wrap: balance; }
+  p { color: var(--text-muted); font: var(--fw-regular) var(--fs-sm) / var(--lh-body) var(--font-sub); text-wrap: pretty; }
+
+  /* tela do sistema: sempre inteira, no formato 1977 × 990 */
+  .fp-frame { display: none; }
+  .fa { --u: calc(100cqw / 1977); position: relative; width: 100%; aspect-ratio: var(--ratio); overflow: clip; outline: none; isolation: isolate; user-select: none; -webkit-user-select: none; }
+  .fp-frame, .fp-dbody { container-type: inline-size; }
+  .fa :global(img) { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+  .fa-pg { position: absolute; inset: 0; }
+  .fa-pg[hidden], .fa-modal[hidden] { display: none; }
+  .fa-roll { position: absolute; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .fa-canvas { position: relative; }
+  .fa-fixed { position: absolute; inset: 0; pointer-events: none; }
+  .fa-fixed > * { pointer-events: auto; }
+  .fa-hot { position: absolute; z-index: var(--z-above); padding: 0; border: 0; border-radius: calc(8 * var(--u)); background: transparent; cursor: pointer; transition: background-color var(--dur-hover) var(--ease-out); }
+  @media (hover: hover) { .fa-hot:hover { background: color-mix(in srgb, var(--fp-accent) 12%, transparent); } }
+  .fa-hot:focus-visible { outline: var(--focus-w) solid var(--fp-accent); outline-offset: 0; }
+  .fa-modal { position: absolute; inset: 0; z-index: var(--z-above-2); display: grid; place-items: center; animation: fa-in var(--dur-hover) var(--ease-out); }
+  .fa-dim { position: absolute; inset: 0; background: var(--scrim-app); backdrop-filter: blur(calc(4 * var(--u))); cursor: pointer; }
+  .fa-pop .fa-dim { background: transparent; backdrop-filter: none; }
+  /* cantos recortados no raio do Figma: a exportação traz um fundo claro atrás deles */
+  .fa-box { position: relative; overflow: clip; border-radius: calc(var(--r) * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(48 * var(--u)) var(--shade-screen); }
+  .fa-free { overflow: visible; border-radius: 0; box-shadow: none; filter: drop-shadow(0 calc(16 * var(--u)) calc(32 * var(--u)) var(--shade-screen)); }
+  .fa-pop .fa-box { position: absolute; }
+  .fa-box :global(img) { height: 100%; }
+  @keyframes fa-in { from { opacity: 0; } }
+
+  /* chip "Role para navegar", como no site navegável da Astia e da Nexus */
+  .fp-chip { --ok: var(--fp-accent); --ok-glow: color-mix(in srgb, var(--fp-accent) 55%, transparent); --pill-h: var(--control-sm); --pill-pad: var(--s-4); --pill-pad-icon: var(--s-3); font-size: var(--fs-sm); color: var(--text); box-shadow: var(--shadow-float); }
+  .fp-hint { position: absolute; inset: auto 0 var(--s-5); z-index: var(--z-above); display: flex; justify-content: center; pointer-events: none; transition: opacity var(--dur-hover) var(--ease-out); }
+  .fp-hint:global(.off) { opacity: 0; }
+
+  /* celular e tablet: capa com o convite para tocar */
+  .fp-card { position: relative; display: grid; place-items: center; width: 100%; padding: var(--s-2); border-radius: var(--r-xl); border: var(--border-w) solid var(--border); background: var(--bg-elev); cursor: pointer; }
+  .fp-card > * { grid-area: 1 / 1; }
+  .fp-card:focus-visible { outline: var(--focus-w) solid var(--text); outline-offset: var(--s-1); }
+  .fp-cover { position: relative; display: block; width: 100%; overflow: clip; border-radius: var(--r-lg); }
+  .fp-cover::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--proto-black) 45%, transparent); }
+  .fp-cover :global(img) { display: block; width: 100%; height: auto; }
+  .fp-tap { z-index: var(--z-above); --pill-h: var(--control-lg); --pill-pad: var(--s-5); --pill-pad-icon: var(--s-4); font-size: var(--fs-md); font-weight: var(--fw-semibold); background: var(--white); border-color: var(--white); color: var(--proto-black); }
+
+  .fp-dlg { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); }
+  .fp-dlg[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .fp-dlg::backdrop { background: var(--bg); }
+  .fp-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--s-2) var(--s-4); border-bottom: var(--border-w) solid var(--border); font: var(--fw-medium) var(--fs-sm) / var(--lh-body) var(--font-sub); }
+  /* a tela inteira reduzida: cabe na largura e na altura que sobram */
+  .fp-dbody { display: grid; align-content: center; justify-items: center; gap: var(--s-4); padding: var(--s-4); overflow: hidden; }
+  .fp-dbody .fa { width: min(100%, calc((100dvh - var(--control-sm) - 4 * var(--s-4)) * 1977 / 990)); border-radius: var(--r-md); border: var(--border-w) solid var(--border); }
+  .fp-rotate { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .fp-rotate :global(.i) { rotate: 90deg; }
+  @media (orientation: landscape) { .fp-rotate { display: none; } }
+
+  @media (min-width: 960px) {
+    .fp-card { display: none; }
+    .fp-frame { display: block; position: relative; overflow: clip; border-radius: var(--r-xl); border: var(--border-w) solid var(--border); }
+    .fp-frame:has(:focus-visible) { border-color: var(--border-strong); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fa-modal { animation: none; } .fa-hot { transition: none; } }
+</style>

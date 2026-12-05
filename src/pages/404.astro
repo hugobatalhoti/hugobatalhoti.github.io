@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="pt" title="Página não encontrada" altPath={{ pt: '/', en: '/en/' }}>
+  <section class="sec container nf">
+    <span class="tag">404</span>
+    <h1 class="display">Essa tela ainda não foi criada.</h1>
+    <p>Page not found.</p>
+    <a class="btn btn-primary btn-lg" href="/">Voltar ao início</a>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 80svh; display: grid; align-content: center; justify-items: start; gap: var(--s-4); padding-top: calc(var(--header-h) + var(--s-8)); }
+  h1 { font-size: var(--fs-3xl); max-width: 16ch; }
+  p { color: var(--text-muted); }
+</style>

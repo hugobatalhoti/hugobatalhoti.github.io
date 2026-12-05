@@ -1,0 +1,122 @@
+---
+/**
+ * Tela ampliada (uma por página). Abre ao clicar em qualquer [data-lb] da página:
+ * o botão leva dentro um <template> com a imagem em alta e o texto (etapa, título, descrição).
+ * Botões com o mesmo valor de data-lb formam um grupo navegável.
+ *
+ * Layout: uma coluna com a imagem e uma seta de cada lado dela. Em cima só o X, alinhado com a
+ * seta da direita; embaixo, o texto alinhado com a seta da esquerda e o contador à direita.
+ * As setas apagam no primeiro e no último slide.
+ * Ao abrir, a imagem sai do card e cresce até o lugar; ao fechar, volta para o card.
+ * Comportamento em src/scripts/lightbox.ts.
+ */
+import Icon from './Icon.astro';
+import { t, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const d = t(Astro.props.lang).case;
+---
+
+<dialog class="lb" data-lb-dialog aria-label={d.viewer}>
+  <div class="lb-bg" data-lb-fade></div>
+  <div class="lb-col" data-lb-col>
+    <div class="lb-top" data-lb-fade>
+      <button class="ibtn" type="button" data-lb-close aria-label={d.close}><Icon name="x" /></button>
+    </div>
+    <div class="lb-mid" data-lb-mid>
+      <button class="ibtn lb-prev" type="button" data-lb-step="-1" data-lb-fade aria-label={d.prev}><Icon name="arrow-left" /></button>
+      <div class="lb-stage" data-lb-stage></div>
+      <button class="ibtn lb-next" type="button" data-lb-step="1" data-lb-fade aria-label={d.next}><Icon name="arrow-right" /></button>
+    </div>
+    <div class="lb-bar" data-lb-fade>
+      <div class="lb-info" data-lb-info aria-live="polite"></div>
+      <div class="lb-ctrl">
+        <span class="lb-count" data-lb-count></span>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  .lb {
+    position: fixed; inset: 0; z-index: var(--z-lightbox);
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0;
+    padding: var(--s-5) var(--gutter);
+    border: 0; background: transparent; color: var(--text);
+    place-items: center;
+  }
+  .lb[open] { display: grid; }
+  .lb::backdrop { background: transparent; }
+  .lb-bg {
+    position: absolute; inset: 0; z-index: -1;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    -webkit-backdrop-filter: blur(var(--blur-glass)); backdrop-filter: blur(var(--blur-glass));
+  }
+
+  /* coluna: largura = largura da imagem (calculada no script em --lb-w) */
+  .lb-col {
+    width: var(--lb-w, 100%); max-width: 100%; height: 100%;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-4);
+  }
+  .lb-col.is-tall { width: max(var(--lb-w, 100%), min(100%, var(--lb-tall-w))); }
+  .lb-top { display: flex; justify-content: flex-end; }
+  .lb .ibtn { background: var(--bg-elev); }
+  .lb .ibtn .i { width: var(--icon-sm); height: var(--icon-sm); }
+  /* desativada: apagada, mas ainda segura o clique (senão ele cairia no fundo e fecharia) */
+  .lb .ibtn[aria-disabled="true"] { pointer-events: auto; cursor: default; }
+  .lb .ibtn[aria-disabled="true"] .i { opacity: var(--disabled-opacity); }
+  .lb .ibtn[aria-disabled="true"]:hover { border-color: var(--border); }
+
+  /* setas ao lado da tela: a anterior na linha dos textos (esquerda), a próxima na linha do X (direita) */
+  .lb-mid { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); gap: var(--s-4); align-items: center; min-height: 0; }
+  .lb-mid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .lb-mid.is-single > button { display: none; }
+  .lb-mid .lb-stage { height: 100%; }
+
+  /* palco: cada tela fica numa "lâmina" que desliza na troca */
+  .lb-stage { position: relative; min-height: 0; overflow: hidden; touch-action: none; border-radius: var(--r-md); }
+  .lb-slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .lb-slide picture { display: contents; }
+  .lb-slide img, .lb-ghost {
+    display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+    border-radius: var(--r-md); outline: var(--border-w) solid var(--border); outline-offset: calc(-1 * var(--border-w));
+    user-select: none; -webkit-user-drag: none;
+  }
+  .lb-slide img {
+    transform-origin: 50% 50%; pointer-events: auto; cursor: zoom-in;
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+  .lb-stage.is-zoomed .lb-slide img { cursor: grab; }
+  .lb-stage.is-dragging .lb-slide img { cursor: grabbing; transition: none; }
+  /* cópia da imagem que viaja entre o card e a tela ampliada */
+  .lb-ghost { position: fixed; max-width: none; max-height: none; margin: 0; transform-origin: 0 0; pointer-events: none; z-index: var(--z-base); }
+
+  /* rodapé numa linha: texto à esquerda, contador + setas à direita */
+  .lb-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-5); }
+  .lb-meta { display: grid; justify-items: start; text-align: left; }
+  .lb-kicker {
+    display: inline-flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2);
+    font: var(--fw-medium) var(--fs-xs) / var(--lh-snug) var(--font-sub); color: var(--text-muted);
+  }
+  .lb-kicker .i { width: var(--icon-xs); height: var(--icon-xs); color: var(--text); }
+  .lb-title { font: var(--fw-semibold) var(--fs-lg) / var(--lh-snug) var(--font-display); font-stretch: var(--stretch-ui); letter-spacing: var(--tracking-ui); }
+  .lb-text { margin-top: var(--s-1); font: var(--fw-regular) var(--fs-sm) / var(--lh-body) var(--font-sub); color: var(--text-muted); max-width: var(--measure-wide); text-wrap: pretty; }
+  .lb-ctrl { display: flex; align-items: center; gap: var(--s-2); }
+  .lb-count { font: var(--fw-medium) var(--fs-xs) / 1 var(--font-sub); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+  html.lb-lock { overflow: hidden; }
+
+  @media (max-width: 640px) {
+    .lb-bar { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+    .lb-ctrl { justify-content: center; }
+    .lb-mid { gap: var(--s-3); }
+    /* tela larga: a imagem usa a largura toda e as setas descem, cada uma no seu lado */
+    .lb-col:not(.is-tall) .lb-mid:not(.is-single) { grid-template: minmax(0, 1fr) auto / 1fr 1fr; }
+    .lb-col:not(.is-tall) .lb-stage { grid-area: 1 / 1 / 2 / -1; }
+    .lb-col:not(.is-tall) .lb-prev { grid-area: 2 / 1; }
+    .lb-col:not(.is-tall) .lb-next { grid-area: 2 / 2; justify-self: end; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lb-slide img { transition: none; }
+  }
+</style>

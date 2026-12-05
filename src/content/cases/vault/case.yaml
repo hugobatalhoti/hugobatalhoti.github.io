@@ -1,0 +1,381 @@
+name: Vault
+order: 1
+year: "2026"
+draft: false
+color: "#6E8BEA"
+onColor: "#FFFFFF"
+kind: phone
+prototype: true
+platformIcon: smartphone
+
+card:
+  desktop: ./img/vault-capa.jpg
+  mobile: ./img/vault-capa.jpg
+  position: 50% 36%
+  positionMobile: 48% 50%
+  alt:
+    pt: iPhone com a tela de Ethereum do Vault, apoiado numa escultura curva
+    en: iPhone showing Vault’s Ethereum screen, resting on a curved sculpture
+
+# Grupos das telas, na ordem do Behance. Cada tela da galeria diz a que grupo pertence (group).
+screenGroups:
+  - { id: onboarding, title: { pt: "Onboarding", en: "Onboarding" }, text: { pt: "Três telas que explicam o que é a Vault e o que dá para fazer nela, antes de pedir qualquer dado.", en: "Three screens that explain what Vault is and what it does, before asking for any data." } }
+  - { id: acesso, title: { pt: "Login e cadastro", en: "Login and sign-up" }, text: { pt: "Entrar ou criar uma carteira do zero, com o backup da frase de recuperação no meio do caminho.", en: "Sign in or create a wallet from scratch, with the recovery phrase backup along the way." } }
+  - { id: inicio, title: { pt: "Início", en: "Home" }, text: { pt: "Saldo, ações rápidas e as quatro abas. Um toque no Ethereum ou em um NFT abre os detalhes.", en: "Balance, quick actions and the four tabs. A tap on Ethereum or on an NFT opens its details." } }
+  - { id: envio, title: { pt: "Envio", en: "Send" }, text: { pt: "Quatro passos, uma decisão por tela: ativo, destino, valor e confirmação.", en: "Four steps, one decision per screen: asset, recipient, amount and confirmation." } }
+  - { id: troca, title: { pt: "Troca", en: "Swap" }, text: { pt: "Vender e comprar na mesma tela, com os ajustes técnicos guardados em painéis.", en: "Sell and buy on the same screen, with technical settings kept in panels." } }
+  - { id: explorar, title: { pt: "Explorar", en: "Explore" }, text: { pt: "Aplicativos, mercados e páginas abertas sem sair da carteira.", en: "Apps, markets and open pages without leaving the wallet." } }
+  - { id: atividades, title: { pt: "Atividades", en: "Activity" }, text: { pt: "Tudo o que entrou e saiu, por data.", en: "Everything that came in and out, by date." } }
+  - { id: conta, title: { pt: "Conta", en: "Account" }, text: { pt: "Preferências, segurança e ajuda no mesmo lugar.", en: "Preferences, security and help in one place." } }
+  - { id: outras, scroll: true, title: { pt: "Outras telas e modais", en: "Other screens and modals" }, text: { pt: "Notificações, carteiras e ajustes que aparecem ao longo do uso.", en: "Notifications, wallets and settings that appear along the way." } }
+
+gallery:
+  - src: ./img/vault-mockup-corrimao.jpg
+    size: lg
+    position: 50% 55%
+    alt:
+      pt: iPhone apoiado em uma estrutura curva, com a tela de Ethereum do Vault
+      en: iPhone resting on a curved structure, showing Vault’s Ethereum screen
+  - src: ./img/vault-mockup-frente.jpg
+    position: 50% 0%
+    alt:
+      pt: iPhone de frente, em fundo escuro, com a tela de Ethereum do Vault
+      en: Front view of an iPhone on a dark background, showing Vault’s Ethereum screen
+  - src: ./img/vault-cover.jpg
+    alt:
+      pt: iPhone com o ícone do app Vault na tela inicial, sobre fundo azul-escuro
+      en: iPhone showing the Vault app icon on the home screen, over a dark blue background
+  - src: ./img/vault-context.jpg
+    size: lg
+    alt:
+      pt: Pessoa de terno azul usando o celular apoiada numa mesa
+      en: Person in a blue suit using a phone at a desk
+  - src: ./img/vault-outdoor.jpg
+    wide: true
+    position: 85% 50%
+    alt:
+      pt: Painel com o app Vault e a frase “Praticidade, segurança e clareza no mundo cripto”, com uma pessoa passando
+      en: Billboard with the Vault app and the line “Practicality, security and clarity in crypto”, with a person walking by
+  - src: ./img/vault-onboarding-1.jpg
+    kind: tela
+    group: onboarding
+    bg: "#141416"
+    icon: wallet
+    title: { pt: "Controle dos ativos", en: "Control of your assets" }
+    text: { pt: "A proposta em uma frase: praticidade, segurança e clareza.", en: "The proposal in one sentence: practicality, security and clarity." }
+    alt: { pt: "Controle dos ativos, no app Vault. A proposta em uma frase: praticidade, segurança e clareza.", en: "Control of your assets, in the Vault app. The proposal in one sentence: practicality, security and clarity." }
+  - src: ./img/vault-onboarding-2.jpg
+    kind: tela
+    group: onboarding
+    bg: "#141416"
+    icon: shield-check
+    title: { pt: "O que é a Vault", en: "What Vault is" }
+    text: { pt: "O app se apresenta antes do cadastro.", en: "The app introduces itself before sign-up." }
+    alt: { pt: "O que é a Vault, no app Vault. O app se apresenta antes do cadastro.", en: "What Vault is, in the Vault app. The app introduces itself before sign-up." }
+  - src: ./img/vault-onboarding-3.jpg
+    kind: tela
+    group: onboarding
+    bg: "#141416"
+    icon: hand-coins
+    title: { pt: "O que fazemos", en: "What we do" }
+    text: { pt: "Gerenciar, trocar e acompanhar ativos, com um único botão para começar.", en: "Manage, swap and track assets, with a single button to start." }
+    alt: { pt: "O que fazemos, no app Vault. Gerenciar, trocar e acompanhar ativos, com um único botão para começar.", en: "What we do, in the Vault app. Manage, swap and track assets, with a single button to start." }
+  - src: ./img/vault-tela-bem-vindo.jpg
+    kind: tela
+    group: acesso
+    bg: "#141416"
+    icon: log-in
+    title: { pt: "Bem-vindo", en: "Welcome" }
+    text: { pt: "Duas portas de entrada: criar um novo endereço ou entrar.", en: "Two ways in: create a new address or sign in." }
+    alt: { pt: "Bem-vindo, no app Vault. Duas portas de entrada: criar um novo endereço ou entrar.", en: "Welcome, in the Vault app. Two ways in: create a new address or sign in." }
+  - src: ./img/vault-tela-entrar.jpg
+    kind: tela
+    group: acesso
+    bg: "#141416"
+    icon: key-round
+    title: { pt: "Entrar", en: "Sign in" }
+    text: { pt: "Quem já tem carteira entra só com a senha.", en: "Returning users sign in with just their password." }
+    alt: { pt: "Entrar, no app Vault. Quem já tem carteira entra só com a senha.", en: "Sign in, in the Vault app. Returning users sign in with just their password." }
+  - src: ./img/vault-tela-dicas.jpg
+    kind: tela
+    group: acesso
+    bg: "#141416"
+    icon: shield-alert
+    title: { pt: "Antes de iniciar", en: "Before you start" }
+    text: { pt: "O que acontece se a frase de recuperação for perdida, dito antes de ela aparecer.", en: "What happens if the recovery phrase is lost, said before it is shown." }
+    alt: { pt: "Antes de iniciar, no app Vault. O que acontece se a frase de recuperação for perdida, dito antes de ela aparecer.", en: "Before you start, in the Vault app. What happens if the recovery phrase is lost, said before it is shown." }
+  - src: ./img/vault-tela-frase-oculta.jpg
+    kind: tela
+    group: acesso
+    bg: "#141416"
+    icon: eye-off
+    title: { pt: "Frase oculta", en: "Hidden phrase" }
+    text: { pt: "As palavras só aparecem com um toque, para ninguém ver por cima do ombro.", en: "The words only appear on tap, so nobody can read over your shoulder." }
+    alt: { pt: "Frase oculta, no app Vault. As palavras só aparecem com um toque, para ninguém ver por cima do ombro.", en: "Hidden phrase, in the Vault app. The words only appear on tap, so nobody can read over your shoulder." }
+  - src: ./img/vault-tela-frase.jpg
+    kind: tela
+    group: acesso
+    bg: "#141416"
+    icon: list-ordered
+    title: { pt: "Anote as palavras", en: "Write down the words" }
+    text: { pt: "As doze palavras em grade, com opção de copiar.", en: "The twelve words in a grid, with an option to copy." }
+    alt: { pt: "Anote as palavras, no app Vault. As doze palavras em grade, com opção de copiar.", en: "Write down the words, in the Vault app. The twelve words in a grid, with an option to copy." }
+  - src: ./img/vault-tela-senha.jpg
+    kind: tela
+    group: acesso
+    bg: "#141416"
+    icon: lock
+    title: { pt: "Crie uma senha", en: "Create a password" }
+    text: { pt: "Os requisitos da senha ficam visíveis durante o preenchimento.", en: "Password requirements stay visible while typing." }
+    alt: { pt: "Crie uma senha, no app Vault. Os requisitos da senha ficam visíveis durante o preenchimento.", en: "Create a password, in the Vault app. Password requirements stay visible while typing." }
+  - src: ./img/vault-tela-carteira-criada.jpg
+    kind: tela
+    group: acesso
+    bg: "#141416"
+    icon: circle-check
+    title: { pt: "Carteira criada", en: "Wallet created" }
+    text: { pt: "Confirmação clara, com a opção de criar mais endereços.", en: "Clear confirmation, with the option to create more addresses." }
+    alt: { pt: "Carteira criada, no app Vault. Confirmação clara, com a opção de criar mais endereços.", en: "Wallet created, in the Vault app. Clear confirmation, with the option to create more addresses." }
+  - src: ./img/vault-tela-inicio.jpg
+    kind: tela
+    group: inicio
+    bg: "#141416"
+    icon: house
+    title: { pt: "Início", en: "Home" }
+    text: { pt: "Saldo total no topo, ações rápidas no meio e a lista de ativos embaixo.", en: "Total balance on top, quick actions in the middle and the asset list below." }
+    alt: { pt: "Início, no app Vault. Saldo total no topo, ações rápidas no meio e a lista de ativos embaixo.", en: "Home, in the Vault app. Total balance on top, quick actions in the middle and the asset list below." }
+  - src: ./img/vault-tela-favoritos.jpg
+    kind: tela
+    group: inicio
+    bg: "#141416"
+    icon: heart
+    title: { pt: "Favoritos", en: "Favorites" }
+    text: { pt: "A mesma lista, filtrada pelos ativos favoritos.", en: "The same list, filtered by favorite assets." }
+    alt: { pt: "Favoritos, no app Vault. A mesma lista, filtrada pelos ativos favoritos.", en: "Favorites, in the Vault app. The same list, filtered by favorite assets." }
+  - src: ./img/vault-tela-perps.jpg
+    kind: tela
+    group: inicio
+    bg: "#141416"
+    icon: chart-candlestick
+    title: { pt: "Perps", en: "Perps" }
+    text: { pt: "Estado vazio com um caminho direto para começar.", en: "Empty state with a direct way to start." }
+    alt: { pt: "Perps, no app Vault. Estado vazio com um caminho direto para começar.", en: "Perps, in the Vault app. Empty state with a direct way to start." }
+  - src: ./img/vault-tela-defi.jpg
+    kind: tela
+    group: inicio
+    bg: "#141416"
+    icon: layers
+    title: { pt: "DeFi", en: "DeFi" }
+    text: { pt: "Estado vazio que leva para os aplicativos.", en: "Empty state that leads to the apps." }
+    alt: { pt: "DeFi, no app Vault. Estado vazio que leva para os aplicativos.", en: "DeFi, in the Vault app. Empty state that leads to the apps." }
+  - src: ./img/vault-tela-nfts.jpg
+    kind: tela
+    group: inicio
+    bg: "#141416"
+    icon: images
+    title: { pt: "NFTs", en: "NFTs" }
+    text: { pt: "A coleção em grade, com filtro por rede.", en: "The collection in a grid, filtered by network." }
+    alt: { pt: "NFTs, no app Vault. A coleção em grade, com filtro por rede.", en: "NFTs, in the Vault app. The collection in a grid, filtered by network." }
+  - src: ./img/vault-tela-ethereum.jpg
+    kind: tela
+    group: inicio
+    bg: "#141416"
+    icon: chart-line
+    title: { pt: "Detalhe do ativo", en: "Asset details" }
+    text: { pt: "Preço, gráfico por período, saldo e dados de mercado.", en: "Price, chart by period, balance and market data." }
+    alt: { pt: "Detalhe do ativo, no app Vault. Preço, gráfico por período, saldo e dados de mercado.", en: "Asset details, in the Vault app. Price, chart by period, balance and market data." }
+  - src: ./img/vault-tela-nft.jpg
+    kind: tela
+    group: inicio
+    bg: "#141416"
+    icon: image
+    title: { pt: "Detalhe do NFT", en: "NFT details" }
+    text: { pt: "Imagem, contrato, padrão do token e coleção.", en: "Image, contract, token standard and collection." }
+    alt: { pt: "Detalhe do NFT, no app Vault. Imagem, contrato, padrão do token e coleção.", en: "NFT details, in the Vault app. Image, contract, token standard and collection." }
+  - src: ./img/vault-tela-enviar-ativo.jpg
+    kind: tela
+    group: envio
+    bg: "#141416"
+    icon: send
+    title: { pt: "Ativo", en: "Asset" }
+    text: { pt: "Primeiro passo do envio: o que enviar.", en: "First step of sending: what to send." }
+    alt: { pt: "Enviar: ativo, no app Vault. Primeiro passo do envio: o que enviar.", en: "Send: asset, in the Vault app. First step of sending: what to send." }
+  - src: ./img/vault-tela-enviar-destino.jpg
+    kind: tela
+    group: envio
+    bg: "#141416"
+    icon: map-pin
+    title: { pt: "Destino", en: "Recipient" }
+    text: { pt: "Endereços recentes e as próprias carteiras, separados.", en: "Recent addresses and your own wallets, kept apart." }
+    alt: { pt: "Enviar: destino, no app Vault. Endereços recentes e as próprias carteiras, separados.", en: "Send: recipient, in the Vault app. Recent addresses and your own wallets, kept apart." }
+  - src: ./img/vault-tela-enviar-valor.jpg
+    kind: tela
+    group: envio
+    bg: "#141416"
+    icon: calculator
+    title: { pt: "Valor", en: "Amount" }
+    text: { pt: "Quantidade no ativo e valor em dólar na mesma tela.", en: "Asset amount and dollar value on the same screen." }
+    alt: { pt: "Enviar: valor, no app Vault. Quantidade no ativo e valor em dólar na mesma tela.", en: "Send: amount, in the Vault app. Asset amount and dollar value on the same screen." }
+  - src: ./img/vault-tela-enviar-confirmar.jpg
+    kind: tela
+    group: envio
+    bg: "#141416"
+    icon: clipboard-check
+    title: { pt: "Confirmação", en: "Confirmation" }
+    text: { pt: "Origem, destino, quantidade e taxa antes de aprovar.", en: "Origin, recipient, amount and fee before approving." }
+    alt: { pt: "Enviar: confirmação, no app Vault. Origem, destino, quantidade e taxa antes de aprovar.", en: "Send: confirmation, in the Vault app. Origin, recipient, amount and fee before approving." }
+  - src: ./img/vault-tela-troca.jpg
+    kind: tela
+    group: troca
+    bg: "#141416"
+    icon: arrow-left-right
+    title: { pt: "Trocar", en: "Swap" }
+    text: { pt: "O que sai em cima, o que entra embaixo, com o valor em dólar dos dois.", en: "What goes out on top, what comes in below, with the dollar value of both." }
+    alt: { pt: "Trocar, no app Vault. O que sai em cima, o que entra embaixo, com o valor em dólar dos dois.", en: "Swap, in the Vault app. What goes out on top, what comes in below, with the dollar value of both." }
+  - src: ./img/vault-tela-troca-inversa.jpg
+    kind: tela
+    group: troca
+    bg: "#141416"
+    icon: repeat
+    title: { pt: "Troca invertida", en: "Reversed swap" }
+    text: { pt: "Um toque inverte os dois ativos.", en: "One tap reverses the two assets." }
+    alt: { pt: "Troca invertida, no app Vault. Um toque inverte os dois ativos.", en: "Reversed swap, in the Vault app. One tap reverses the two assets." }
+  - src: ./img/vault-tela-troca-vender.jpg
+    kind: modal
+    group: troca
+    bg: "#141416"
+    icon: list
+    title: { pt: "Escolher ativo", en: "Choose asset" }
+    text: { pt: "Painel com os ativos e o saldo de cada um.", en: "Panel with the assets and each balance." }
+    alt: { pt: "Escolher ativo, no app Vault. Painel com os ativos e o saldo de cada um.", en: "Choose asset, in the Vault app. Panel with the assets and each balance." }
+  - src: ./img/vault-tela-troca-confirmar.jpg
+    kind: modal
+    group: troca
+    bg: "#141416"
+    icon: clipboard-check
+    title: { pt: "Confirmar troca", en: "Confirm swap" }
+    text: { pt: "Taxa, o que sai, o que entra e a prioridade, antes de aprovar.", en: "Fee, what goes out, what comes in and the priority, before approving." }
+    alt: { pt: "Confirmar troca, no app Vault. Taxa, o que sai, o que entra e a prioridade, antes de aprovar.", en: "Confirm swap, in the Vault app. Fee, what goes out, what comes in and the priority, before approving." }
+  - src: ./img/vault-tela-explorar-1.jpg
+    kind: tela
+    group: explorar
+    bg: "#141416"
+    icon: compass
+    title: { pt: "Explorar", en: "Explore" }
+    text: { pt: "Busca, produtos da Vault e destaques do mercado.", en: "Search, Vault products and market highlights." }
+    alt: { pt: "Explorar, no app Vault. Busca, produtos da Vault e destaques do mercado.", en: "Explore, in the Vault app. Search, Vault products and market highlights." }
+  - src: ./img/vault-tela-explorar-2.jpg
+    kind: tela
+    group: explorar
+    bg: "#141416"
+    icon: layout-grid
+    title: { pt: "Aplicativos", en: "Apps" }
+    text: { pt: "A continuação da página, com os aplicativos em lista.", en: "The rest of the page, with apps in a list." }
+    alt: { pt: "Aplicativos, no app Vault. A continuação da página, com os aplicativos em lista.", en: "Apps, in the Vault app. The rest of the page, with apps in a list." }
+  - src: ./img/vault-tela-explorar-abas.jpg
+    kind: tela
+    group: explorar
+    bg: "#141416"
+    icon: panels-top-left
+    title: { pt: "Páginas abertas", en: "Open pages" }
+    text: { pt: "As guias abertas no navegador do app.", en: "Tabs open in the in-app browser." }
+    alt: { pt: "Páginas abertas, no app Vault. As guias abertas no navegador do app.", en: "Open pages, in the Vault app. Tabs open in the in-app browser." }
+  - src: ./img/vault-tela-atividades.jpg
+    kind: tela
+    group: atividades
+    bg: "#141416"
+    icon: history
+    title: { pt: "Atividades", en: "Activity" }
+    text: { pt: "Envios, recebimentos e trocas agrupados por dia.", en: "Sent, received and swapped, grouped by day." }
+    alt: { pt: "Atividades, no app Vault. Envios, recebimentos e trocas agrupados por dia.", en: "Activity, in the Vault app. Sent, received and swapped, grouped by day." }
+  - src: ./img/vault-tela-atividade.jpg
+    kind: tela
+    group: atividades
+    bg: "#141416"
+    icon: receipt-text
+    title: { pt: "Detalhe da transação", en: "Transaction details" }
+    text: { pt: "Data, destino, taxa de rede, status e link da assinatura.", en: "Date, recipient, network fee, status and signature link." }
+    alt: { pt: "Detalhe da transação, no app Vault. Data, destino, taxa de rede, status e link da assinatura.", en: "Transaction details, in the Vault app. Date, recipient, network fee, status and signature link." }
+  - src: ./img/vault-tela-atividades-filtro.jpg
+    kind: modal
+    group: atividades
+    bg: "#141416"
+    icon: list-filter
+    title: { pt: "Filtro por rede", en: "Network filter" }
+    text: { pt: "A pessoa escolhe de quais redes quer ver o histórico.", en: "People choose which networks show in the history." }
+    alt: { pt: "Filtro por rede, no app Vault. A pessoa escolhe de quais redes quer ver o histórico.", en: "Network filter, in the Vault app. People choose which networks show in the history." }
+  - src: ./img/vault-conta-exemplo.jpg
+    kind: tela
+    group: conta
+    bg: "#141416"
+    icon: circle-user
+    title: { pt: "Perfil", en: "Profile" }
+    text: { pt: "Foto, verificação, contato e preferências na tela principal da conta.", en: "Photo, verification, contact and preferences on the main account screen." }
+    alt: { pt: "Perfil no app Vault, com foto, nome, contato e preferências", en: "Profile in the Vault app, with photo, name, contact and preferences" }
+  - src: ./img/vault-tela-conta.jpg
+    kind: tela
+    group: conta
+    bg: "#141416"
+    icon: user-cog
+    title: { pt: "Segurança e ajuda", en: "Security and help" }
+    text: { pt: "Senha, Face ID, dois fatores e aplicativos confiáveis.", en: "Password, Face ID, two-factor and trusted apps." }
+    alt: { pt: "Conta, no app Vault. Senha, Face ID, dois fatores e aplicativos confiáveis.", en: "Account, in the Vault app. Password, Face ID, two-factor and trusted apps." }
+  - src: ./img/vault-tela-notificacoes.jpg
+    kind: tela
+    group: outras
+    bg: "#141416"
+    icon: bell
+    title: { pt: "Notificações", en: "Notifications" }
+    text: { pt: "Novas e lidas separadas, com a opção de marcar tudo como lido.", en: "New and read kept apart, with a mark all as read option." }
+    alt: { pt: "Notificações, no app Vault. Novas e lidas separadas, com a opção de marcar tudo como lido.", en: "Notifications, in the Vault app. New and read kept apart, with a mark all as read option." }
+  - src: ./img/vault-tela-carteira-mais-1.jpg
+    kind: tela
+    group: outras
+    bg: "#141416"
+    icon: circle-plus
+    title: { pt: "Carteira criada", en: "Wallet created" }
+    text: { pt: "Uma segunda carteira, criada logo depois do cadastro.", en: "A second wallet, created right after sign-up." }
+    alt: { pt: "Carteira criada, no app Vault. Uma segunda carteira, criada logo depois do cadastro.", en: "Wallet created, in the Vault app. A second wallet, created right after sign-up." }
+  - src: ./img/vault-tela-qr.jpg
+    kind: tela
+    group: outras
+    bg: "#141416"
+    icon: qr-code
+    title: { pt: "QR code", en: "QR code" }
+    text: { pt: "Leitura pela câmera ou envio de uma imagem.", en: "Read with the camera or upload an image." }
+    alt: { pt: "QR code, no app Vault. Leitura pela câmera ou envio de uma imagem.", en: "QR code, in the Vault app. Read with the camera or upload an image." }
+  - src: ./img/vault-tela-troca-comprar.jpg
+    kind: modal
+    group: outras
+    bg: "#141416"
+    icon: list
+    title: { pt: "Comprar", en: "Buy" }
+    text: { pt: "Escolha do ativo que a pessoa vai receber.", en: "Choosing the asset to receive." }
+    alt: { pt: "Comprar, no app Vault. Escolha do ativo que a pessoa vai receber.", en: "Buy, in the Vault app. Choosing the asset to receive." }
+  - src: ./img/vault-tela-troca-slippage.jpg
+    kind: modal
+    group: outras
+    bg: "#141416"
+    icon: sliders-horizontal
+    title: { pt: "Slippage", en: "Slippage" }
+    text: { pt: "Opções prontas de 0,3%, 0,5% e 1%, além da personalizada.", en: "Ready options of 0.3%, 0.5% and 1%, plus a custom one." }
+    alt: { pt: "Slippage, no app Vault. Opções prontas de 0,3%, 0,5% e 1%, além da personalizada.", en: "Slippage, in the Vault app. Ready options of 0.3%, 0.5% and 1%, plus a custom one." }
+  - src: ./img/vault-tela-carteiras.jpg
+    kind: modal
+    group: outras
+    bg: "#141416"
+    icon: wallet
+    title: { pt: "Carteiras", en: "Wallets" }
+    text: { pt: "Alternar entre carteiras, com o saldo de cada uma.", en: "Switch between wallets, with each balance." }
+    alt: { pt: "Carteiras, no app Vault. Alternar entre carteiras, com o saldo de cada uma.", en: "Wallets, in the Vault app. Switch between wallets, with each balance." }
+
+flowShots:
+  - ./img/vault-tela-bem-vindo.jpg
+  - ./img/vault-tela-inicio.jpg
+  - ./img/vault-tela-ethereum.jpg
+  - ./img/vault-tela-troca.jpg
+  - ./img/vault-tela-explorar-1.jpg
+  - ./img/vault-tela-atividades.jpg
+  - ./img/vault-conta-exemplo.jpg
+
+improvedIcons: [list-checks, arrow-left-right, clipboard-check, sliders-horizontal]

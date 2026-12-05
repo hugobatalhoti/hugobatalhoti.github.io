@@ -1,0 +1,75 @@
+---
+/**
+ * Contato no formato do site no Framer: um botão-pílula gigante (WhatsApp) e, abaixo,
+ * e-mail · WhatsApp · Instagram em pílulas clicáveis com ícone.
+ */
+import Icon from '../ui/Icon.astro';
+import { t, type Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const links = [
+  { href: `mailto:${SITE.email}`, text: SITE.email, icon: 'mail-fill', ext: false },
+  { href: SITE.whatsapp, text: SITE.phone, icon: 'whatsapp', ext: true },
+  { href: SITE.instagram.url, text: SITE.instagram.handle, icon: 'instagram', ext: true },
+];
+---
+
+<section class="sec contact" id="contact" aria-labelledby="contactH">
+  <div class="container">
+    <h2 class="sr-only" id="contactH">{d.contact.h}</h2>
+    <div class="ct-in" data-seq>
+      <div class="mega-wrap" data-rv data-follow><!-- a entrada fica no invólucro para não anular a transição do botão -->
+      <div class="hello" data-follow-card aria-hidden="true">
+        <article class="hello-in glass-card cta-card">
+          <p class="hello-t" set:html={d.contact.worth} />
+          <footer class="cta-ft">
+            <span class="hello-d" set:html={d.contact.based} />
+            <time class="hello-m" data-clock="full" data-tz={SITE.timeZone}><span data-clock-d></span><span data-clock-t></span></time>
+          </footer>
+        </article>
+      </div>
+      <a class="btn btn-primary mega" href={SITE.whatsapp} target="_blank" rel="noopener">
+        <span>{d.contact.big}</span><span class="sr-only">WhatsApp {d.a11y.newTab}</span>
+      </a>
+      </div>
+      <ul class="ct-links" data-rv>
+        {
+          links.map((l) => (
+            <li>
+              <a class="btn btn-secondary" href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>
+                <Icon name={l.icon} /><span>{l.text}</span>
+                {l.ext && <span class="sr-only">{d.a11y.newTab}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* card 3 (hover do botão): mesma superfície do card 1, um pouco mais alto */
+  .cta-card { height: var(--cta-h); }
+  .cta-ft { display: flex; justify-content: space-between; align-items: baseline; gap: var(--hello-gap); }
+  .cta-ft .hello-d { max-width: none; white-space: nowrap; }
+  .cta-ft [data-clock-t] { margin-left: var(--hello-gap-sm); }
+
+  .ct-in { display: grid; justify-items: center; gap: clamp(var(--s-6), 5vh, var(--s-7)); }
+
+  /* pílula gigante: mesma lógica dos botões (preenche de baixo para cima no hover) */
+  .mega-wrap { width: min(100%, var(--mega-w)); }
+  .mega {
+    --h: var(--mega-h);
+    width: 100%; padding: 0 var(--s-6);
+    font-size: var(--fs-mega); font-weight: var(--fw-semibold);
+    font-stretch: var(--stretch-display); letter-spacing: var(--tracking-display);
+  }
+
+  .ct-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); }
+  .ct-links .btn { font: var(--fw-regular) var(--fs-sm) / 1 var(--font-sub); gap: var(--s-2); }
+  .ct-links :global(.i) { width: var(--icon-sm); height: var(--icon-sm); }
+</style>

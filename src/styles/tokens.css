@@ -1,0 +1,412 @@
+@font-face { font-family: "az-c"; src: url("/fonts/cases/ClashDisplay-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "nx-b"; src: url("/fonts/cases/BlauerNue-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "az-p"; src: url("/fonts/cases/PublicSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* =========================================================
+   TOKENS — a única fonte de valores do site (como as variáveis do Figma).
+   Regra: componentes nunca usam valor solto; sempre var(--token).
+
+   Breakpoints (CSS não aceita variável em @media, então ficam documentados aqui):
+     sm  640px   tablet retrato
+     md  821px   troca de imagem mobile → desktop nos cards
+     lg  960px   layout desktop (nav visível, grids em colunas)
+   ========================================================= */
+
+:root {
+  /* ---------- cor: primitivos ---------- */
+  --gray-1000: #0B0B0B;
+  --gray-950: #0D0D0D;
+  --gray-900: #141414;
+  --gray-850: #1B1B1B;
+  --gray-800: #242424;
+  --gray-750: #262626;
+  --gray-700: #383838;
+  --gray-650: #3A3A3A;
+  --gray-500: #7E7E7E;
+  --gray-400: #9B9B9B;
+  --gray-300: #C9C9C9;
+  --gray-100: #EDEDED;
+  --paper-100: #F2F1ED;
+  --paper-200: #EAE9E4;
+  --paper-300: #DEDCD5;
+  --paper-400: #C7C5BE;
+  --paper-450: #D6D4CD;
+  --paper-600: #6E6C67;
+  --paper-700: #4A4A4A;
+  --white: #FFFFFF;
+  --brand-blue: #1438E8;     /* azul do Hugo */
+  --on-brand: #FFFFFF;       /* texto sobre o azul (8.4:1) */
+  --figma-blue: #0D99FF;
+  --figma-blue-strong: #0A74C4;
+  --figma-blue-ink: #0A6AB3;
+  --green-400: #56D98B;
+  --hero-photo-bg: #06101F;
+
+  /* ---------- cor: semânticos (dark = padrão) ---------- */
+  --bg: var(--gray-1000);
+  --bg-elev: var(--gray-900);
+  --bg-elev-2: var(--gray-850);
+  --bg-inverse: var(--gray-100);
+  --border: var(--gray-750);
+  --border-strong: var(--gray-700);
+  --text: var(--gray-100);
+  --text-muted: var(--gray-400);
+  --text-subtle: var(--gray-500);           /* AA: 4.8:1 sobre --bg, 4.5:1 sobre --bg-elev */
+  --text-inverse: var(--gray-1000);
+  --dot: var(--gray-800);
+  --sel: var(--figma-blue);                 /* linhas e handles de seleção */
+  --sel-fill: var(--figma-blue-strong);     /* fundo de etiquetas com texto branco (AA 4.9:1) */
+  --sel-ink: var(--figma-blue);             /* texto azul sobre o fundo */
+  --sel-text: var(--white);
+  --ok: var(--green-400);
+  --ok-glow: color-mix(in srgb, var(--green-400) 50%, transparent);
+  --btn-primary-hover: var(--brand-blue);         /* teste: azul do Hugo no hover do botão primário */
+  /* vidro (header): translúcido, com brilho fino em cima */
+  --glass-tint-top: color-mix(in srgb, var(--bg) 46%, transparent);
+  --glass-tint-bottom: color-mix(in srgb, var(--bg) 30%, transparent);
+  --glass-edge: color-mix(in srgb, #fff 12%, transparent);
+  --glass-hi: color-mix(in srgb, #fff 16%, transparent);
+  --glass-lo: color-mix(in srgb, #fff 4%, transparent);
+  --glass-shadow: 0 10px 34px -14px color-mix(in srgb, #000 60%, transparent);
+
+  /* superfícies sobre mídia (fotos/capas): iguais nos dois temas */
+  --media-bg: var(--gray-950);
+  --on-media: #F2F2F2;
+  --on-media-muted: color-mix(in srgb, #F2F2F2 75%, transparent);
+  --on-media-border: color-mix(in srgb, var(--white) 20%, transparent);
+  --on-media-border-strong: color-mix(in srgb, var(--white) 25%, transparent);
+  --media-glass: color-mix(in srgb, #000 28%, transparent);
+  --media-glass-strong: color-mix(in srgb, #0A0A0A 60%, transparent);
+  --scrim-strong: color-mix(in srgb, #000 85%, transparent);
+  --scrim: color-mix(in srgb, #000 45%, transparent);
+  --scrim-dim: #000;
+  --browser-bar: color-mix(in srgb, var(--gray-900) 92%, transparent);
+  --browser-dot: #555555;
+  --browser-page: #E6E6E6;
+  --swatch-ring: color-mix(in srgb, #808080 25%, transparent);
+  --shadow-float: 0 10px 30px -12px color-mix(in srgb, #000 45%, transparent);
+  --shadow-cursor: drop-shadow(0 2px 4px color-mix(in srgb, #000 35%, transparent));
+  /* sombra de telas e modais dentro dos cases (Foldfy: cards de Telas e protótipo) */
+  --shade-screen: color-mix(in srgb, #000 30%, transparent);
+  --scrim-app: color-mix(in srgb, #000 55%, transparent);   /* fundo atrás do modal no protótipo da Foldfy */
+
+  /* ---------- tipografia ---------- */
+  --font-display: "Blauer Nue", "Archivo Variable", "Geist Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Geist Variable", "Inter", system-ui, sans-serif;
+  /* subtítulos e textos de apoio: Inter em cinza, para não competir com o título */
+  --font-sub: "Inter Variable", "Inter", system-ui, sans-serif;
+  --fs-root: clamp(15px, calc(12px + .33vw), 23px);
+  --fs-xs: .75rem;
+  --fs-sm: .875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: clamp(1.2rem, 1.05rem + .5vw, 1.45rem);
+  --fs-2xl: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
+  --fs-card: clamp(1.75rem, 1.2rem + 1.8vw, 2.8rem);
+  --fs-3xl: clamp(2.4rem, 1.45rem + 3.1vw, 4.25rem);
+  --fs-work: clamp(3rem, 1.6rem + 6vw, 7.5rem);   /* nomes dos projetos na lista */
+  --fs-read: clamp(1.3rem, 1rem + .95vw, 1.85rem);
+  --fs-sub: clamp(1rem, .95rem + .2vw, 1.125rem);
+  --fs-mega: clamp(2.25rem, 1rem + 4.6vw, 5.25rem);   /* "Vamos conversar" */
+  --fs-specimen: clamp(3.5rem, 2rem + 5vw, 6rem);     /* "Aa" da tipografia do case */
+  --lh-none: 1;
+  --lh-tight: 1.05;
+  --lh-display: 1.1;
+  --lh-heading: 1.15;
+  --lh-snug: 1.2;
+  --lh-card: 1.3;
+  --lh-read: 1.32;
+  --lh-body: 1.6;
+  --lh-small: 1.55;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --stretch-display: 110%;
+  --stretch-ui: 106%;
+  --stretch-read: 104%;
+  --tracking-display: -.025em;
+  --tracking-read: -.015em;
+  --tracking-ui: -.01em;
+  --tracking-specimen: -.03em;
+
+  /* ---------- espaçamento ----------
+     Régua em múltiplos de 4 (medidas no tamanho base, 1rem = 16px; o site inteiro cresce junto em telas grandes).
+     --s-px é só para bordas e linhas, não para espaço. */
+  --s-px: 1px;
+  --s-1: .25rem;   /* 4 */
+  --s-2: .5rem;    /* 8 */
+  --s-3: .75rem;   /* 12 */
+  --s-4: 1rem;     /* 16 */
+  --s-4h: 1.25rem; /* 20 */
+  --s-5: 1.5rem;   /* 24 */
+  --s-6: 2rem;     /* 32 */
+  --s-6h: 2.5rem;  /* 40 */
+  --s-7: 3rem;     /* 48 */
+  --s-8: 4rem;     /* 64 */
+  --s-8h: 5rem;    /* 80 */
+  --s-9: 6rem;     /* 96 */
+  --s-10: 8rem;    /* 128 */
+  --section-y: clamp(var(--s-7), 8vh, var(--s-9));
+  --case-gap: clamp(var(--s-8), 13vh, var(--s-10));  /* entre os blocos da página do case */
+  --bento-row: clamp(9rem, 13vw, 13rem);              /* altura de uma linha do bento de telas */
+  --swatch-h: 9rem;                                   /* altura das amostras de cor e tipografia */
+
+  /* ---------- raio, pelo tamanho do elemento ---------- */
+  --r-xs: 4px;     /* etiquetas pequenas, foco */
+  --r-handle: 2px; /* handles de seleção */
+  --r-sm: 10px;    /* caixas de ícone */
+  --r-md: 14px;    /* frame da hero, cards pequenos */
+  --r-lg: 20px;    /* cards médios, fotos */
+  --r-xl: 28px;    /* cards grandes, blocos */
+  --r-pill: 999px; /* botões, chips, toggles */
+
+  /* ---------- tamanhos de controle e ícone ---------- */
+  --control-xs: 2.1rem;
+  --control-sm: 2.5rem;
+  --control-md: 2.75rem;
+  --control-lg: 3rem;
+  --control-xl: 3.4rem;
+  --ibox-sm: 2.2rem;
+  --ibox-md: 2.4rem;
+  --ibox-lg: 3rem;
+  --handle: 9px;
+  --handle-offset: -5px;
+  --tog-pad: 4px;
+  --tog-h: calc(var(--control-xs) + 2 * var(--tog-pad) + 2 * var(--border-w));   /* altura do seletor PT/EN */
+  --rail-bar: 2px;
+  --logo-h: 1.1rem;
+  --logo-h-lg: 1.3rem;
+  --dot-gap: 24px;
+  --dot-size: 1.1px;
+  --border-w: 1px;
+  --sel-w: 1.5px;
+  --focus-w: 2px;
+  --focus-offset: 4px;
+  --mega-w: 64rem;
+  --nudge: 4px;
+  --icon-xs: .875rem;  /* 14 · pílulas */
+  --icon-sm: 1rem;     /* 16 · botões e textos */
+  --icon-md: 1.25rem;  /* 20 */
+  --icon-lg: 1.5rem;   /* 24 */
+  /* traço do ícone = grossura da letra ao lado (ícone fino perto de letra grossa fica desequilibrado) */
+  --icon-stroke: 2;          /* ao lado de texto regular (pílulas, links) */
+  --icon-stroke-strong: 2.25; /* ao lado de texto medium/semibold (botões, menu) */
+  --icon-stroke-md: 1.75;    /* ícones de 20px */
+  --icon-stroke-lg: 1.5;     /* ícones de 24px */
+
+  /* ---------- pílula: etiqueta, chip, selo, pílula sobre imagem (todas iguais) ---------- */
+  --pill-h: 1.75rem;           /* 28 */
+  --pill-pad: var(--s-3);      /* 12 · lado sem ícone */
+  --pill-pad-icon: var(--s-2); /* 8 · lado do ícone */
+  --pill-gap: var(--s-1);      /* 4 · ícone ↔ texto (o ícone já tem uma folga interna) */
+  --pill-icon: var(--icon-xs);
+  --pill-dot: .375rem;         /* bolinha de status, centralizada no espaço do ícone */
+
+  /* ---------- botão: estados ---------- */
+  --press-scale: .97;          /* pressionado / segurando */
+  --disabled-opacity: .4;      /* desativado */
+
+  /* ---------- layout ---------- */
+  --gutter: clamp(20px, 5vw, 64px);
+  --container-max: 86rem;
+  --container: min(calc(100vw - 2 * var(--gutter)), var(--container-max));
+  --header-h: 4.25rem;   /* espaço reservado no topo: --hdr-gap + altura da pílula */
+  --hdr-gap: var(--s-3);
+  --hdr-w: 58rem;        /* header mais estreito que o grid, centralizado */
+  /* cards que seguem o cursor (tamanhos fixos, escala tipográfica própria) */
+  --hello-w: 450px;      /* card 1 "Olá!" e card 3 do contato */
+  --hello-h: 216px;
+  --cta-h: 224px;
+  --hello-pad: 24px;
+  --hello-r: 16px;
+  --hello-t-size: 20px;  /* title: 20/25 · 600 · -0.02em */
+  --hello-t-lg: 32px;    /* "Olá!" do card 1 */
+  --hello-d-size: 14px;  /* body: 14/21 · 500 · -0.01em */
+  --hello-m-size: 13px;  /* meta: 13 · 1.4 · 500 */
+  --hello-d-w: 250px;
+  --hello-t-lh: 1.25;    /* title 20/25 */
+  --hello-t-lg-lh: 1.1;
+  --hello-t-tracking: -.02em;
+  --hello-d-lh: 1.5;     /* body 14/21 */
+  --hello-d-tracking: -.01em;
+  --hello-m-lh: 1.4;
+  --hello-gap: 16px;     /* entre texto e hora no card do contato */
+  --hello-gap-sm: 8px;   /* entre data e hora */
+  --hello-fg: #FFFFFF;   /* title e body-strong */
+  --hello-bg: rgba(18, 18, 18, .6);
+  --hello-edge: rgba(255, 255, 255, .10);
+  --hello-muted: rgba(255, 255, 255, .55);
+  --hello-meta: rgba(255, 255, 255, .50);
+  --hello-blur: 24px;
+  --avail-w: 220px;      /* card "Disponível para trabalho" (opaco, compacto) */
+  --avail-h: 64px;
+  --avail-bg: #0E0E0E;
+  --avail-edge: rgba(255, 255, 255, .12);
+  --avail-dot: 6px;
+  --avail-pad: 20px;
+  --avail-dot-gap: 8px;
+  --avail-green: #22C55E;
+  --measure: 34rem;
+  --measure-wide: 38rem;
+  --measure-narrow: 20rem;
+  --measure-cta: 30rem;
+  --measure-proto: 42.5rem; /* 680: texto do cabeçalho do protótipo da Foldfy */
+  /* tamanhos de peças específicas */
+  --hero-min-h: 34rem;
+  --hero-more-gap: var(--s-4h);  /* nome → "Ver projetos" */
+  --hero-more-pb: var(--s-6);    /* "Ver projetos" → fim da hero */
+  --mega-h: clamp(8rem, 17vw, 16rem);
+  --intro-logo: clamp(56px, 6vw, 112px);
+  --cover-h: min(70svh, 120vw);        /* capa do case no celular */
+  --cover-h-lg: min(78svh, 50vw);      /* capa do case no desktop */
+  --icard-w: min(80vw, 22rem);
+  --icard-min-h: clamp(15rem, 38svh, 20rem);
+  --fcard-w: min(80vw, 20rem);
+  --fcard-shot-w: min(84vw, 30rem);
+  /* site navegável da Nexus (case): cores, medidas e tempos do Figma */
+  --nx-bg: #11140F; --nx-black: #000000; --nx-ink: #0B0B0B; --nx-green: #1E2817; --nx-lime: #BBFF00; --nx-yel: #D9DF2A; --nx-beige: #F0F6DF; --nx-cream: #F2F9E6; --nx-white: #FFFFFF;
+  --nx-edge: #3D3D3D; --nx-panel: #151813; --nx-panel2: #161914; --nx-panel3: #1E2817; --nx-cmp: #12180E; --nx-cap: rgba(224, 227, 222, .06); --nx-glass: rgba(11, 11, 11, .2); --nx-glass2: rgba(11, 11, 11, .82); --nx-live: #E1241B;
+  --nx-w2: rgba(255, 255, 255, .02); --nx-w6: rgba(255, 255, 255, .06); --nx-w37: rgba(255, 255, 255, .37); --nx-w43: rgba(255, 255, 255, .43); --nx-b15: rgba(0, 0, 0, .15);
+  --nx-gray: #A8A8A8; --nx-soft: #C5C5C5; --nx-num: rgba(197, 197, 197, .3); --nx-ans: #949494; --nx-foot: #6B6B6B;
+  --nx-bold: 700; --nx-lh: 1.2; --nx-lh-h: 1.1; --nx-lh-card: .88; --nx-in: .9s; --nx-fita: 60s; --nx-blur: 50px; --nx-pop: .92; --nx-linear: linear;
+  /* site navegável da Astia (case): cores, medidas e tempos do Figma */
+  --az-bg: #D9D9D9; --az-page-m: #FFFFFF; --az-ink: #000000; --az-ink2: #1C1C1C; --az-mut: rgba(28, 28, 28, .5);
+  --az-pk: #CA2B8A; --az-base: #C1187D; --az-rose: #F65FB5; --az-hot: #FF79CA;
+  --az-dark: #161616; --az-card: #141414; --az-line: #4D4D4D; --az-gray: #CFCFCF; --az-pill: #DBDBDB; --az-soft: #BEBEBE;
+  --az-edge: #C5C5C5; --az-edge2: #9C9C9C; --az-edge3: #BABABA; --az-box: #2B2B2B; --az-n1: #212121; --az-nft: #D8D8D8; --az-nfte: #A8A8A8;
+  --az-foot: rgba(251, 251, 251, .5); --az-fbf: #FBFBFB; --az-fo: #3A3A3A; --az-wht: #FFFFFF; --az-wh5: rgba(255, 255, 255, .5); --az-wh3: rgba(255, 255, 255, .3); --az-wh15: rgba(207, 207, 207, .15); --az-wh63: rgba(255, 255, 255, .63);
+  --az-num: rgba(217, 217, 217, .3); --az-glass: rgba(28, 28, 28, .2); --az-menu: rgba(217, 217, 217, .8); --az-hair: rgba(76, 76, 76, .28); --az-hair2: rgba(0, 0, 0, .2);
+  --az-d1: #1E1E1E; --az-d2: #000000; --az-v: #A3A3A3; --az-grid: #B9B9B9;
+  --az-dur: .3s;                /* dissolve dos hovers (Figma) */
+  --az-in: .9s;                 /* entrada das peças */
+  --az-float: 5s;               /* nuvem e torre flutuando */
+  --az-blur: 70px;
+  --az-ghost: .15;
+  --az-h: min(80svh, 54rem);    /* altura da moldura no desktop */
+  --az-phone-w: 22rem;          /* mockup na capa do celular */
+  --az-max: 30rem;              /* largura máxima da versão mobile em tela cheia */
+  --fs-proto: clamp(1.2rem, .95rem + .8vw, 1.6rem);  /* título do protótipo: um pouco menor que o --fs-read */
+  --proto-w: 23rem;             /* largura do aparelho */
+  --proto-tx-w: 42rem;          /* coluna de texto do protótipo */
+  --proto-black: #000000;
+  --proto-bezel: 12px;
+  --proto-r: 40px;
+  --proto-bg: #141416;          /* fundo das telas da Vault (Onyx) */
+  --proto-blue: #4161BE;        /* Indigo 50 da Vault */
+  --proto-off: #323235;
+  --proto-field: #3A3A3E;
+  --proto-frame: #2A2A2D;       /* lateral do aparelho */
+  --proto-edge: #4A4A4E;
+  --swipe-w: min(56vw, 14rem);  /* tela na fila de rolagem lateral livre (celular) */
+  --swipe-w-desk: min(84vw, 30rem);  /* tela de sistema (desktop) na mesma fila, no celular */
+  --swipe-ease: .07;            /* suavidade do deslize: menor = mais lento */
+  --swipe-glide: 420;           /* inércia ao soltar (ms de velocidade) */
+  --fcard-phone-w: min(84vw, 20rem);  /* card do fluxo com tela de celular */
+  --fcard-phone-h: clamp(20rem, 100svh - 22rem, 34rem);  /* altura do print: cabe na janela */
+  --mark-h: calc(var(--fs-specimen) * .8);     /* amostra de fonte em desenho */
+  --brand-logo-min-h: 14rem;
+  /* marca em mini design system (BrandKit.astro) */
+  --brand-logo-w: min(70%, 18rem);
+  --work-prev: clamp(18rem, 28vw, 28rem);   /* capa que segue o cursor na lista de projetos */
+  --work-dim: .35;                          /* opacidade das outras linhas no hover */
+
+  /* ---------- movimento (hierarquia: rótulo → título → texto → ações) ---------- */
+  --dur-micro: .2s;     /* troca de estado instantânea */
+  --dur-hover: .5s;     /* cor/borda no hover */
+  --dur-lb: .6s;        /* tela ampliada: troca de slide */
+  --dur-fill: .7s;      /* preenchimento do botão, ícones, toggles */
+  --dur-reveal: 1s;     /* opacidade e blur da entrada */
+  --dur-slow: 1.4s;     /* deslocamento da entrada */
+  --dur-hov-loop: 4s;   /* telas com dois estados (ex.: hover de um botão): uma volta completa da alternância */
+  --dur-zoom: 1.6s;     /* zoom suave de imagem no hover */
+  --dur-route: .95s;    /* morph da capa entre páginas */
+  --dur-drop: 3s;       /* seta "Ver projetos" em loop */
+  --dur-parallax: 1.2s; /* foto do hero acompanhando o mouse */
+  --parallax: 14px;     /* deslocamento máximo da foto do hero */
+  --dur-theme: .8s;     /* círculo do tema */
+  --dur-intro: 1.6s;    /* abertura: momento em que o símbolo começa a voltar para o header */
+  --dur-float: 6s;      /* chips flutuantes */
+  --dur-cursor: 14s;    /* volta do cursor "Hugo" */
+  --dur-pulse: 2.4s;    /* selo "disponível" */
+  --dur-curtain: .9s;   /* abertura: símbolo viajando até o header e fundo se dissolvendo */
+  --intro-t-start: .2s;  /* abertura: primeira peça do símbolo começa a ser desenhada */
+  --intro-t-piece: .34s; /* abertura: tempo de cada peça */
+  --intro-t-step: .13s;  /* abertura: atraso entre uma peça e a próxima (elas se emendam) */
+  --dur-glow: 1.2s;     /* cor da marca no fundo dos projetos */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --stagger: 90ms;
+  --stagger-word: 50ms;
+  --stagger-letter: 40ms; /* nome do hero entrando letra a letra */
+  --rise: 16px;
+  --rise-sm: 6px;
+  --blur: 6px;
+  --blur-sm: 3px;
+  --blur-glass: 16px;
+  --glass-blur: 22px;
+  --glass-sat: 180%;
+  --blur-pill: 8px;
+  --scale-hover: 1.03;
+  --word-dim: .18;      /* palavras ainda não lidas */
+  --off-opacity: .25;   /* card ainda fora do trilho */
+  --soft-opacity: .75;  /* texto secundário sobre cor */
+  --rise-word: .4em;    /* palavra subindo na entrada dos títulos */
+  --leave-scale: .92;   /* peça encolhendo ao sair (abertura) */
+  --intro-zoom: 1.15;   /* foto do hero voltando de um zoom maior na abertura */
+  --float-amp: 4px;     /* chips flutuantes */
+  --rail-off-x: 24px;   /* cards ainda fora do trilho */
+  --stack-scale: .06;   /* quanto o card de trás encolhe */
+  --stack-dim: .5;      /* quanto o card de trás escurece */
+
+  /* ---------- camadas ---------- */
+  --z-behind: -1;
+  --z-base: 1;
+  --z-above: 5;
+  --z-above-2: 6;       /* acima de --z-above (modal do protótipo sobre as áreas clicáveis) */
+  --z-nav: 99;
+  --z-header: 100;
+  --z-cursor: 110;
+  --z-cursor-case: 120;
+  --z-intro: 150;
+  --z-lightbox: 170;    /* tela ampliada dos cases */
+  --lb-tall-w: 30rem;   /* tela ampliada de celular: largura mínima da coluna do texto */
+  --lb-slide: 100%;      /* tela ampliada: quanto a imagem desliza ao trocar de tela */
+  --z-toast: 180;
+  /* troca de página (view transitions): capa < header < partes do header */
+  --z-vt-cover: 50;
+  --z-vt-hdr: 100;
+  --z-vt-hdr-top: 101;
+
+  color-scheme: dark;
+}
+
+html[data-mode="light"] {
+  --bg: var(--paper-100);
+  --bg-elev: var(--white);
+  --bg-elev-2: var(--paper-200);
+  --bg-inverse: var(--gray-900);
+  --border: var(--paper-300);
+  --border-strong: var(--paper-400);
+  --text: var(--gray-900);
+  --text-muted: var(--paper-700);           /* AA 7.8:1 */
+  --text-subtle: var(--paper-600);          /* AA 4.6:1 sobre --bg */
+  --text-inverse: var(--paper-100);
+  --dot: var(--paper-450);
+  --sel-ink: var(--figma-blue-ink);         /* AA 5:1 sobre --bg */
+  --btn-primary-hover: var(--brand-blue);
+  --glass-tint-top: color-mix(in srgb, #fff 62%, transparent);
+  --glass-tint-bottom: color-mix(in srgb, #fff 38%, transparent);
+  --glass-edge: color-mix(in srgb, #000 8%, transparent);
+  --glass-hi: color-mix(in srgb, #fff 85%, transparent);
+  --glass-lo: color-mix(in srgb, #000 4%, transparent);
+  --glass-shadow: 0 10px 30px -14px color-mix(in srgb, #000 22%, transparent);
+  /* cards que seguem o cursor: vidro claro e texto escuro */
+  --hello-fg: #0D0D0D;
+  --hello-bg: rgba(255, 255, 255, .6);
+  --hello-edge: rgba(0, 0, 0, .08);
+  --hello-muted: rgba(0, 0, 0, .58);
+  --hello-meta: rgba(0, 0, 0, .55);
+  --avail-bg: #FFFFFF;
+  --avail-edge: rgba(0, 0, 0, .08);
+  color-scheme: light;
+}

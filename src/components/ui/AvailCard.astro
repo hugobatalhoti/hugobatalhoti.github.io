@@ -1,0 +1,30 @@
+---
+/**
+ * Card de hover das seções Sobre e Serviços: só a bolinha verde pulsando +
+ * "Disponível para trabalho", centralizados num card compacto de 220 × 64.
+ * Segue o cursor (a seção precisa de data-follow; o movimento vem de ui.css + cursors.ts).
+ */
+import { t, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const d = t(Astro.props.lang);
+---
+
+<div class="avail" data-follow-card aria-hidden="true">
+  <article class="avail-card">
+    <span class="av-label"><i class="dot"></i>{d.avail.status}</span>
+  </article>
+</div>
+
+<style>
+  .avail-card {
+    display: flex; justify-content: center; align-items: center;
+    width: var(--avail-w); height: var(--avail-h); padding: 0 var(--avail-pad);
+    background: var(--avail-bg); border: var(--border-w) solid var(--avail-edge);
+  }
+  .av-label { display: inline-flex; align-items: center; font-size: var(--hello-m-size); font-weight: var(--fw-semibold); color: var(--hello-fg); white-space: nowrap; }
+  .dot {
+    flex: none; width: var(--avail-dot); height: var(--avail-dot); margin-right: var(--avail-dot-gap); border-radius: var(--r-pill); background: var(--avail-green);
+    box-shadow: 0 0 0 0 var(--ok-glow); animation: pulse var(--dur-pulse) infinite;
+  }
+</style>

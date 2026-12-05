@@ -1,0 +1,48 @@
+name: Nexus
+order: 3
+year: "2025"
+draft: false
+color: "#BBFF00"
+onColor: "#0B0B0B"
+kind: desk
+platformIcon: layout-template
+
+card:
+  desktop: ./img/nexus-cover.jpg
+  mobile: ./img/nexus-capa-celular.jpg
+  position: 50% 52%
+  positionMobile: 50% 50%
+  alt:
+    pt: Notebook com a landing page da Nexus diante de um círculo verde-limão
+    en: Laptop showing the Nexus landing page in front of a lime green circle
+
+contextFirst: true
+# protótipo do site inteiro, em código (src/components/case/nexus)
+sitePreview: true
+
+gallery:
+  - src: ./img/nexus-notebook.jpg
+    size: lg
+    alt:
+      pt: Notebook com a landing page da Nexus diante de semicírculos verde-limão
+      en: Laptop showing the Nexus landing page in front of lime green half circles
+  - src: ./img/nexus-moletom.jpg
+    size: md
+    position: 50% 15%
+    alt:
+      pt: Pessoa com moletom verde-escuro com o logotipo da Nexus no peito
+      en: Person wearing a dark green hoodie with the Nexus logo on the chest
+  - src: ./img/nexus-celular.jpg
+    position: 50% 25%
+    size: md
+    alt:
+      pt: Celular com a landing page da Nexus sobre uma grade metálica
+      en: Phone with the Nexus landing page on a metal grid
+  - src: ./img/nexus-app.jpg
+    size: lg
+    alt:
+      pt: Ícone da Nexus na tela inicial de um celular
+      en: Nexus icon on a phone home screen
+
+improvedIcons: [mouse-pointer-click, badge-check, columns-2, circle-help]
+improvedTight: true

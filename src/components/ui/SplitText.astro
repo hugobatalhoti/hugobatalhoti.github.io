@@ -1,0 +1,15 @@
+---
+/** Título que entra palavra por palavra. Os spans saem prontos do build; leitores de tela leem o texto inteiro. */
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  class?: string;
+  id?: string;
+}
+const { text, as: Tag = 'h2', class: cls = 'display', id } = Astro.props;
+const words = text.trim().split(/\s+/);
+---
+
+<Tag class={cls} id={id} data-split>
+  <span class="sr-only">{text}</span><span aria-hidden="true">{words.map((w, i) => <Fragment><span class="wi" style={`--i:${i}`}>{w}</span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}</span>
+</Tag>

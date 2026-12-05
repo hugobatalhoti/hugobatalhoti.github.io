@@ -1,0 +1,8 @@
+---
+/** Rótulo de seção em pílula. Com `as="h2"`, também é o título da seção para leitores de tela. */
+import Icon from './Icon.astro';
+interface Props { icon: string; text: string; as?: 'span' | 'h2'; id?: string }
+const { icon, text, as: Tag = 'span', id } = Astro.props;
+---
+
+<Tag class="tag" id={id}><Icon name={icon} /><span>{text}</span></Tag>

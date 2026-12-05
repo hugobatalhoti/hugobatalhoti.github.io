@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import CaseRoute from '../../components/pages/CaseRoute.astro';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases');
+  return cases.map((c) => ({ params: { slug: c.id } }));
+}
+---
+
+<CaseRoute lang="pt" slug={Astro.params.slug} />

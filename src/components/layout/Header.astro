@@ -1,0 +1,175 @@
+---
+import Icon from '../ui/Icon.astro';
+import Lockup from './Lockup.astro';
+import { t, path, type Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
+
+interface Props {
+  lang: Lang;
+  /** caminho da mesma página no outro idioma */
+  altPath: { pt: string; en: string };
+}
+const { lang, altPath } = Astro.props;
+const d = t(lang);
+const home = path(lang, '/');
+const links = [
+  { id: 'work', label: d.nav.work, icon: 'layers' },
+  { id: 'about', label: d.nav.about, icon: 'user' },
+  { id: 'services', label: d.nav.services, icon: 'sparkles' },
+];
+---
+
+<header class="hdr" data-hdr>
+  <div class="hdr-in">
+    <Lockup href={home} label={d.a11y.home} />
+    <nav class="nav" aria-label={d.a11y.mainNav}>
+      {links.map((l, i) => <a href={`${home}#${l.id}`} style={`view-transition-name: nav-${i}`}>{l.label}</a>)}
+    </nav>
+    <div class="ctrls">
+      <nav class="tog" aria-label={d.a11y.lang} data-v={lang}>
+        <i aria-hidden="true"></i>
+        <a href={altPath.pt} hreflang="pt-BR" lang="pt-BR" aria-current={lang === 'pt' ? 'true' : undefined} data-lang="pt">PT</a>
+        <a href={altPath.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined} data-lang="en">EN</a>
+      </nav>
+      <button class="ibtn" type="button" data-theme-toggle aria-label={d.a11y.theme}>
+        <Icon name="moon" class="ic-moon" /><Icon name="sun" class="ic-sun" />
+      </button>
+      <button
+        class="ibtn menu-btn"
+        type="button"
+        data-menu-btn
+        aria-expanded="false"
+        aria-controls="mnav"
+        aria-label={d.a11y.openMenu}
+        data-open-label={d.a11y.openMenu}
+        data-close-label={d.a11y.closeMenu}
+      >
+        <Icon name="menu" class="ic-open" /><Icon name="x" class="ic-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mnav" id="mnav" aria-label={d.a11y.menu} data-mnav inert>
+  {links.map((l) => <a class="lnk" href={`${home}#${l.id}`}><Icon name={l.icon} /><span>{l.label}</span></a>)}
+  <a class="btn btn-primary btn-lg" href={SITE.whatsapp} target="_blank" rel="noopener">
+    <Icon name="whatsapp" /><span>{d.contact.wa}</span><span class="sr-only">{d.a11y.newTab}</span>
+  </a>
+</nav>
+
+<style>
+  /* pílula flutuante na largura do grid, afastada do topo por --hdr-gap */
+  .hdr {
+    position: fixed; top: var(--hdr-gap); left: 0; right: 0; margin-inline: auto; z-index: var(--z-header);
+    width: min(var(--container), var(--hdr-w)); height: calc(var(--header-h) - var(--hdr-gap));
+    /* vidro no estilo Apple: fundo bem translúcido, desfoque com saturação, brilho na borda de cima */
+    border-radius: var(--r-pill); border: var(--border-w) solid var(--glass-edge);
+    background: linear-gradient(180deg, var(--glass-tint-top), var(--glass-tint-bottom));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    box-shadow: inset 0 var(--border-w) 0 var(--glass-hi), inset 0 calc(var(--border-w) * -1) 0 var(--glass-lo), var(--glass-shadow);
+    transition: transform var(--dur-fill) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
+    view-transition-name: hdr;
+  }
+  .hdr:global(.hide) { transform: translateY(calc(-100% - var(--hdr-gap) - var(--s-2))); }
+  /* ---------- abertura (Intro.astro): o header nasce de onde o símbolo pousa ----------
+     1) um círculo de vidro aparece no canto esquerdo, a tempo de receber o símbolo;
+     2) quando ele pousa, a pílula se desenrola para a direita (o nome se abre junto, em Lockup.astro);
+     3) os links entram um a um e, por último, PT/EN e tema. */
+  :global(html.has-intro) .hdr {
+    --pill-h: calc(var(--header-h) - var(--hdr-gap));
+    --land: calc(var(--dur-intro) + var(--dur-curtain));
+    animation:
+      fade var(--dur-hover) var(--ease-out) calc(var(--land) - var(--dur-hover)) backwards,
+      hdr-open var(--dur-fill) var(--ease-in-out) var(--land) backwards;
+  }
+  @keyframes hdr-open {
+    from { clip-path: inset(0 calc(100% - var(--pill-h)) 0 0 round var(--r-pill)); }
+    to { clip-path: inset(0 0 0 0 round var(--r-pill)); }
+  }
+  :global(html.has-intro) .nav a,
+  :global(html.has-intro) .ctrls > * {
+    animation: hdr-item var(--dur-fill) var(--ease-out) calc(var(--land) + var(--dur-micro) + var(--n) * var(--stagger)) backwards;
+  }
+  :global(html.has-intro) .nav a:nth-child(1) { --n: 0; }
+  :global(html.has-intro) .nav a:nth-child(2) { --n: 1; }
+  :global(html.has-intro) .nav a:nth-child(3) { --n: 2; }
+  :global(html.has-intro) .ctrls > :nth-child(1) { --n: 3; }
+  :global(html.has-intro) .ctrls > :nth-child(2) { --n: 4; }
+  :global(html.has-intro) .ctrls > :nth-child(3) { --n: 4; }
+  @keyframes hdr-item { from { opacity: 0; translate: 0 var(--rise-sm); } }
+  /* logo à esquerda · links no centro · tema e idioma à direita */
+  .hdr-in { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-4); padding: 0 var(--s-2); }
+  /* respiro igual dos dois lados: os links ficam no centro real da pílula */
+  .hdr-in > :global(.lockup) { margin-left: var(--s-3); }
+
+  .nav { display: none; gap: var(--s-1); grid-column: 2; }
+  .nav a {
+    position: relative;
+    font: var(--fw-medium) var(--fs-sm) / 1 var(--font-display); color: var(--text-muted);
+    padding: var(--s-3) var(--s-3);
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+  /* linha sob o texto: entra pela esquerda no hover e sai pela direita */
+  .nav a::after {
+    content: ''; position: absolute; left: var(--s-3); right: var(--s-3); bottom: var(--s-2);
+    height: var(--border-w); background: currentColor;
+    transform: scaleX(0); transform-origin: right center;
+    transition: transform var(--dur-fill) var(--ease-out);
+  }
+  .nav a:hover, .nav a:focus-visible { color: var(--text); }
+  .nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
+  /* troca de idioma: cada link desliza para a nova largura e o texto troca subindo (base.css) */
+  .nav a { view-transition-class: hdr-txt; }
+
+  .ctrls { display: flex; align-items: center; gap: var(--s-2); grid-column: 3; justify-self: end; }
+
+  /* PT/EN: o indicador desliza entre as páginas (view-transition-name) */
+  .tog { position: relative; display: flex; border: var(--border-w) solid var(--border); border-radius: var(--r-pill); padding: var(--tog-pad); }
+  .tog a {
+    position: relative; z-index: var(--z-base); display: grid; place-items: center;
+    font: var(--fw-semibold) var(--fs-xs) / 1 var(--font-display);
+    min-width: var(--control-sm); height: var(--control-xs); padding: 0 var(--s-3);
+    border-radius: var(--r-pill); color: var(--text-muted);
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+  .tog a[aria-current] { color: var(--text-inverse); }
+  .tog i {
+    position: absolute; inset-block: var(--tog-pad); left: var(--tog-pad); width: calc(50% - var(--tog-pad));
+    border-radius: var(--r-pill); background: var(--text);
+    view-transition-name: lang-ind;
+  }
+  .tog[data-v='en'] i { transform: translateX(100%); }
+
+  /* tema: mesma altura do seletor PT/EN, ícone no tamanho do texto dele */
+  .ctrls .ibtn { width: var(--tog-h); height: var(--tog-h); }
+  .ibtn :global(.i) { width: var(--icon-xs); height: var(--icon-xs); }
+  .ibtn :global(.ic-sun), :global(html[data-mode='light']) .ibtn :global(.ic-moon) { display: none; }
+  :global(html[data-mode='light']) .ibtn :global(.ic-sun) { display: block; }
+  .menu-btn :global(.ic-close), .menu-btn[aria-expanded='true'] :global(.ic-open) { display: none; }
+  .menu-btn[aria-expanded='true'] :global(.ic-close) { display: block; }
+
+  .mnav {
+    position: fixed; top: calc(var(--header-h) + var(--s-2)); left: 0; right: 0; margin-inline: auto; z-index: var(--z-nav);
+    width: min(var(--container), var(--hdr-w)); border-radius: var(--r-xl);
+    background: var(--bg); border: var(--border-w) solid var(--border);
+    padding: var(--s-3) var(--s-5) var(--s-5); display: grid; gap: var(--s-1);
+    transform: translateY(calc(var(--rise-sm) * -1)); opacity: 0; visibility: hidden;
+    transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out), visibility 0s var(--dur-hover);
+  }
+  .mnav:global(.open) {
+    opacity: 1; transform: none; visibility: visible;
+    transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+  }
+  .lnk {
+    display: flex; align-items: center; gap: var(--s-3); min-height: var(--control-xl);
+    font: var(--fw-medium) var(--fs-lg) / 1 var(--font-display);
+    border-bottom: var(--border-w) solid var(--border);
+  }
+  .lnk :global(.i) { color: var(--text-muted); }
+  .mnav .btn { margin-top: var(--s-4); }
+
+  @media (min-width: 960px) {
+    .nav { display: flex; }
+    .menu-btn, .mnav { display: none; }
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+/**
+ * "Navegue pelo site": o site do projeto inteiro, em código, dentro do case (Astia e Nexus).
+ * Desktop (≥ 960): moldura na largura da seção, com a versão desktop rolando por dentro.
+ * Abaixo disso: card com mockup do celular; tocar abre a versão mobile em tela cheia.
+ * Páginas em astia/desktop.ts e astia/mobile.ts, ou nexus/site.ts; comportamento em src/scripts/site-preview.ts.
+ */
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import Pic from '../ui/Pic.astro';
+import coverAz from '../../content/cases/astia/img/astia-capa-mobile.jpg';
+import coverNx from '../../content/cases/nexus/img/nexus-capa-mobile.jpg';
+import { t as dict, type Lang } from '../../i18n/ui';
+import { desktop as azD } from './astia/desktop';
+import { mobile as azM } from './astia/mobile';
+import { desktop as nxD, mobile as nxM } from './nexus/site';
+import '../../styles/astia.css';
+import '../../styles/nexus.css';
+
+interface Props { lang: Lang; name: string; slug: string; note?: string }
+const { lang, name, slug, note } = Astro.props;
+const SITES: Record<string, { p: string; desktop: string; mobile: string; cover: typeof coverAz; dot: string; bg: string; lang: string }> = {
+  astia: { p: 'az', desktop: azD, mobile: azM, cover: coverAz, dot: 'var(--az-pk)', bg: 'var(--az-bg)', lang: 'en' },
+  nexus: { p: 'nx', desktop: nxD, mobile: nxM, cover: coverNx, dot: 'var(--nx-lime)', bg: 'var(--nx-bg)', lang: 'pt-BR' },
+};
+const { p, desktop, mobile, cover, dot, bg, lang: siteLang } = SITES[slug];
+const d = dict(lang).case.site;
+---
+
+<section class="blk container sp" aria-labelledby="siteH" data-site style={`--sp-dot:${dot};--sp-bg:${bg}`}>
+  <div class="blk-tag sp-tag"><Tag icon="monitor" text={d.tag} as="h2" id="siteH" /></div>
+  <div class="sp-frame" data-site-frame>
+    <div class={`${p} ${p}-d`} data-site-view="desktop" tabindex="0" role="region" aria-label={`${d.region} · ${name}`} lang={siteLang}></div>
+    <div class="sp-hint" data-site-hint aria-hidden="true"><span class="badge sp-chip"><b></b>{d.hint}</span></div>
+  </div>
+  <button class="sp-card" type="button" data-site-open data-rv>
+    <span class="sp-notch"></span>
+    <span class="sp-screen"><Pic src={cover} alt="" widths={[390, 585, 780, 1170]} sizes="22rem" /></span>
+    <span class="badge sp-chip"><b></b>{d.tap}</span>
+  </button>
+  {note && <p class="sp-note"><span class="chip"><Icon name="info" />{note}</span></p>}
+  <noscript><p>{d.nojs}</p></noscript>
+  <template data-site-tpl="desktop"><Fragment set:html={desktop} /></template>
+  <template data-site-tpl="mobile"><Fragment set:html={mobile} /></template>
+  <span class="sr-only" data-site-live aria-live="polite"></span>
+
+  <dialog class="sp-dlg" data-site-dlg aria-label={`${d.region} · ${name}`}>
+    <div class="sp-bar">
+      <span>{name}</span>
+      <button class="btn btn-secondary btn-sm" type="button" data-site-close><Icon name="x" /><span>{d.close}</span></button>
+    </div>
+    <div class={`${p} ${p}-m sp-m`} data-site-view="mobile" data-lenis-prevent tabindex="-1" lang={siteLang}></div>
+  </dialog>
+</section>
+
+<style>
+  .sp { padding-top: var(--case-gap); }
+  .sp-tag { margin-bottom: var(--s-6); }
+  .sp-frame { display: none; }
+  /* selo "disponível" (ui.css) com a bolinha na cor do projeto */
+  .sp-chip { --ok: var(--sp-dot); --ok-glow: color-mix(in srgb, var(--sp-dot) 55%, transparent); --pill-h: var(--control-sm); --pill-pad: var(--s-4); --pill-pad-icon: var(--s-3); font-size: var(--fs-sm); color: var(--text); box-shadow: var(--shadow-float); }
+  /* fica sempre na parte visível da moldura, mesmo com ela cortada pela tela */
+  .sp-note { display: flex; justify-content: center; margin-top: var(--s-4); }
+  .sp-hint { position: absolute; inset: 0; z-index: var(--z-above); display: flex; align-items: end; justify-content: center; padding-bottom: var(--s-5); pointer-events: none; transition: opacity var(--dur-hover) var(--ease-out); }
+  .sp-hint .sp-chip { position: sticky; bottom: var(--s-5); }
+  .sp-hint.off { opacity: 0; }
+  .sp-card { position: relative; display: grid; place-items: center; width: min(100%, var(--az-phone-w)); margin-inline: auto; padding: var(--s-2); border-radius: var(--proto-r); background: var(--proto-black); border: var(--border-w) solid var(--proto-edge); box-shadow: var(--shadow-float); cursor: pointer; }
+  .sp-card > * { grid-area: 1 / 1; }
+  .sp-card:focus-visible { outline: var(--focus-w) solid var(--text); outline-offset: var(--s-1); }
+  .sp-card .sp-chip { z-index: var(--z-above); --pill-h: var(--control-lg); --pill-pad: var(--s-5); --pill-pad-icon: var(--s-4); font-size: var(--fs-md); font-weight: var(--fw-semibold); background: var(--white); border-color: var(--white); color: var(--az-ink); }
+  .sp-screen { position: relative; display: block; width: 100%; overflow: clip; border-radius: calc(var(--proto-r) - var(--s-2)); }
+  .sp-screen::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--proto-black) 50%, transparent); }
+  .sp-screen :global(img) { display: block; width: 100%; height: auto; }
+  .sp-notch { position: absolute; left: 50%; top: 0; translate: -50% 0; z-index: var(--z-base); width: 40%; height: calc(var(--s-5) + var(--s-1)); background: var(--proto-black); border-radius: 0 0 var(--s-3) var(--s-3); }
+  .sp-dlg { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); }
+  .sp-dlg[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .sp-dlg::backdrop { background: var(--bg); }
+  .sp-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--s-2) var(--s-4); border-bottom: var(--border-w) solid var(--border); font: var(--fw-medium) var(--fs-sm) / var(--lh-body) var(--font-sub); }
+  .sp-dlg .sp-m { width: min(100%, var(--az-max)); justify-self: center; }
+  @media (min-width: 960px) {
+    .sp-card { display: none; }
+    .sp-frame { display: block; position: relative; height: var(--az-h); overflow: clip; border-radius: var(--r-xl); border: var(--border-w) solid var(--border); background: var(--sp-bg); }
+    .sp-frame:has(:focus-visible) { border-color: var(--border-strong); }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+/**
+ * Trilho horizontal travado: a seção fica presa e os cards correm para o lado conforme o scroll
+ * (GSAP ScrollTrigger pin + scrub). Com movimento reduzido, vira um carrossel nativo com snap.
+ */
+import Tag from '../ui/Tag.astro';
+/** Até este número de cards, no desktop eles cabem no grid: sem trava nem rolagem lateral */
+const FIT = 4;
+interface Props { icon: string; title: string; count: number; label: string; fit?: boolean; /** na grade do desktop, cards com respiro lateral menor (colunas continuam iguais) */ tight?: boolean }
+const { icon, title, count, label, fit = false, tight = false } = Astro.props;
+const grid = fit && count <= FIT;
+---
+
+<section class:list={['hz', grid && 'hz-fit', grid && tight && 'hz-tight']} data-rail data-rail-fit={grid ? '' : undefined} style={`--n:${count}`} aria-label={label}>
+  <div class="hz-pin" data-rail-pin>
+    <div class="hz-head">
+      <Tag icon={icon} text={title} as="h2" />
+      <span class="hz-count" data-rail-count aria-hidden="true">1 / {count}</span>
+    </div>
+    <div class="hz-viewport">
+      <ol class="hz-track" data-rail-track>
+        <slot />
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hz { position: relative; margin-top: var(--case-gap); }
+  .hz-pin {
+    /* só a altura do conteúdo: trava no centro da tela (motion.ts), sem vão em cima e embaixo */
+    display: flex; flex-direction: column; justify-content: center; gap: var(--s-5); overflow: hidden;
+  }
+  .hz-head { width: var(--container); margin-inline: auto; display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); }
+  .hz-count { font: var(--fw-medium) var(--fs-xs) / 1 var(--font-sub); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .hz-viewport { overflow: visible; }
+  .hz-track {
+    display: flex; gap: var(--s-3); width: max-content; will-change: transform;
+    padding-inline: calc((100vw - var(--container)) / 2);
+  }
+  .hz-bar { width: var(--container); margin-inline: auto; height: var(--rail-bar); border-radius: var(--r-pill); background: var(--border); position: relative; overflow: hidden; }
+  .hz-bar i { position: absolute; inset: 0; background: var(--pc, var(--text)); transform-origin: left; transform: scaleX(0); }
+
+  /* poucos cards: no desktop viram uma grade do tamanho do container */
+  @media (min-width: 960px) {
+    .hz-fit .hz-track { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: var(--container); margin-inline: auto; padding-inline: 0; }
+    .hz-fit .hz-track :global(> li) { width: auto; }
+    .hz-fit .hz-count { display: none; }
+    .hz-tight .hz-track :global(> li) { padding-inline: var(--s-4); }
+  }
+
+  /* sem JS ou com movimento reduzido: carrossel nativo */
+  :global(html:not(.js)) .hz-pin, .hz:global(.static) .hz-pin { min-height: 0; padding-top: 0; }
+  :global(html:not(.js)) .hz-viewport, .hz:global(.static) .hz-viewport { overflow-x: auto; scroll-snap-type: x mandatory; }
+  :global(html:not(.js)) .hz-track :global(> li), .hz:global(.static) .hz-track :global(> li) { scroll-snap-align: center; }
+  :global(html:not(.js)) .hz-bar, .hz:global(.static) .hz-bar, :global(html:not(.js)) .hz-count, .hz:global(.static) .hz-count { display: none; }
+</style>

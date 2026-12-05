@@ -1,0 +1,16 @@
+---
+/** Parágrafo lido palavra por palavra conforme o scroll. */
+interface Props { text: string }
+const words = Astro.props.text.trim().split(/\s+/);
+---
+
+<p class="read" data-words>{words.map((w, i) => <Fragment><span class="wd">{w}</span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}</p>
+
+<style>
+  .read {
+    font: var(--fw-regular) var(--fs-read) / var(--lh-read) var(--font-display);
+    font-stretch: var(--stretch-read);
+    letter-spacing: var(--tracking-read);
+    text-wrap: pretty;
+  }
+</style>

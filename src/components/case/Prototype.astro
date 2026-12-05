@@ -1,0 +1,124 @@
+---
+/**
+ * Protótipo navegável: texto à esquerda, iPhone 14 (390 × 844) à direita. No celular, texto em cima.
+ * Telas e ligações em src/scripts/proto-vault.ts; comportamento em src/scripts/proto.ts.
+ */
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import { t as dict, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; name: string }
+const { lang, name } = Astro.props;
+const d = dict(lang).case.proto;
+const lines = d.title.split('\n');
+---
+
+<section class="proto container" aria-labelledby="protoH" data-proto data-name-ph={d.namePh} data-note={d.note}>
+  <div class="proto-tx">
+    <Tag icon="smartphone" text={d.tag} />
+    <h2 id="protoH">{lines.map((l, i) => <>{i > 0 && " "}{i > 0 && <br />}{l}</>)}</h2>
+    <p>{d.text}</p>
+    <span class="chip warn"><Icon name="info" />{d.warn}</span>
+    <button class="btn btn-secondary btn-sm" type="button" data-proto-reset><Icon name="rotate-ccw" /><span>{d.reset}</span></button>
+  </div>
+  <div class="proto-stage">
+    <div class="device" role="group" aria-label={`${d.tag} · ${name}`}>
+      <div class="notch" aria-hidden="true"></div>
+      <div class="glass" data-proto-glass tabindex="-1"><noscript>{d.nojs}</noscript></div>
+    </div>
+    <span class="sr-only" data-proto-live aria-live="polite"></span>
+  </div>
+</section>
+
+<style>
+  .proto { display: grid; gap: var(--s-6); padding-top: var(--case-gap); }
+  .proto-tx { display: grid; justify-items: start; align-content: start; }
+  h2 { margin-top: var(--s-3); font: var(--fw-semibold) var(--fs-proto) / var(--lh-read) var(--font-display); font-stretch: var(--stretch-ui); letter-spacing: var(--tracking-read); text-wrap: balance; }
+  p { color: var(--text-muted); font: var(--fw-regular) var(--fs-sm) / var(--lh-body) var(--font-sub); text-wrap: pretty; }
+  h2 + p { margin-top: var(--s-2); }
+  h2 br { display: none; }
+  .warn { margin-top: var(--s-5); white-space: nowrap; }
+  .proto .btn { margin-top: var(--s-6); }
+
+  /* iPhone 14: moldura, entalhe e tela na proporção 390 × 844, sempre inteira na altura da janela */
+  .proto-stage { display: grid; justify-items: center; min-width: 0; }
+  .device {
+    position: relative; margin-top: var(--s-1); width: min(100%, var(--proto-w), calc((100svh - var(--header-h) - var(--s-7)) * 390 / 844)); container-type: inline-size;
+    padding: var(--proto-bezel); border-radius: calc(var(--proto-r) + var(--proto-bezel)); background: var(--proto-black);
+    border: var(--border-w) solid var(--proto-edge); box-shadow: 0 0 0 var(--s-1) var(--proto-frame), var(--shadow-float);
+  }
+  .notch {
+    position: absolute; left: 50%; top: var(--proto-bezel); translate: -50% 0; z-index: var(--z-above); pointer-events: none;
+    width: 40%; height: 3.4%; background: var(--proto-black); border-radius: 0 0 var(--s-4) var(--s-4);
+  }
+  /* --u = 1px do app, na escala em que o aparelho aparece */
+  .glass {
+    --u: calc(100cqw / 390);
+    position: relative; aspect-ratio: 390 / 844; overflow: clip; border-radius: var(--proto-r); background: var(--proto-bg);
+    color: var(--on-media); touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; isolation: isolate;
+  }
+
+  .glass :global(img) { display: block; width: 100%; height: auto; pointer-events: none; }
+  .glass :global(:is(.ph-screen, .ph-over, .ph-dim, .ph-layer, .ph-body)) { position: absolute; inset: 0; }
+  .glass :global(.ph-screen) { background: var(--proto-bg); isolation: isolate; }
+  .glass :global(.ph-layer) { pointer-events: none; }
+  .glass :global(.ph-layer > *) { pointer-events: auto; }
+  .glass :global(.ph-body) { overflow: hidden; }
+  .glass :global(.ph-tall > .ph-body) { overflow: hidden auto; scrollbar-width: none; }
+  .glass :global(.ph-tall > .ph-body.ph-above) { bottom: 11.73%; } /* 99 ÷ 844: a barra de baixo fica fixa */
+  .glass :global(.ph-body::-webkit-scrollbar), .glass :global(.ph-strip::-webkit-scrollbar) { display: none; }
+  .glass :global(.ph-page) { position: relative; overflow: hidden; }
+  .glass :global(.ph-canvas) { position: relative; width: 100%; }
+  .glass :global(.ph-status) { position: absolute; inset: 0 0 auto; z-index: var(--z-above); height: 6.28%; overflow: hidden; pointer-events: none; background: var(--proto-bg); } /* 53 ÷ 844 */
+  .glass :global(.ph-bar) { position: absolute; inset: auto 0 0; height: 11.73%; overflow: hidden; pointer-events: none; }
+  .glass :global(.ph-bar img) { position: absolute; left: 0; bottom: 0; }
+  .glass :global(.ph-home) { position: absolute; left: 50%; bottom: calc(8 * var(--u)); translate: -50% 0; width: calc(134 * var(--u)); height: calc(5 * var(--u)); border-radius: var(--r-pill); background: var(--white); pointer-events: none; }
+
+  .glass :global(.ph-splash) { display: grid; place-items: center; }
+  .glass :global(.ph-splash img) { width: 32%; animation: ph-logo var(--dur-slow) var(--ease-out) both; }
+  @keyframes ph-logo { from { opacity: 0; transform: scale(.8); } }
+
+  .glass :global(.ph-hot) { position: absolute; z-index: var(--z-above); border-radius: calc(8 * var(--u)); cursor: pointer; touch-action: pan-y; }
+  .glass :global(.ph-hot:focus-visible) { outline: var(--focus-w) solid var(--on-media); outline-offset: calc(-1 * var(--focus-w)); }
+  .glass :global(.ph-strip), .glass :global(.ph-strip .ph-hot) { touch-action: pan-x pan-y; }
+  .glass :global(.ph-tog) { border-radius: var(--r-pill); background: var(--proto-off); transition: background-color var(--dur-hover) var(--ease-out); }
+  .glass :global(.ph-tog::before) { content: ''; position: absolute; top: 14%; left: 8%; height: 72%; aspect-ratio: 1; border-radius: var(--r-pill); background: var(--on-media); transition: translate var(--dur-hover) var(--ease-out); }
+  .glass :global(.ph-tog[aria-checked='true']) { background: var(--proto-blue); }
+  .glass :global(.ph-tog[aria-checked='true']::before) { translate: 100% 0; }
+  .glass :global(.ph-tog::after) { content: ''; position: absolute; inset: calc(-4 * var(--u)); }
+  .glass :global(.ph-copied) { background: var(--proto-blue); display: grid; place-items: center; }
+  .glass :global(.ph-copied::after) { content: ''; width: 36%; height: 20%; border: solid var(--on-media); border-width: 0 0 var(--focus-w) var(--focus-w); rotate: -45deg; translate: 0 -20%; }
+  .glass :global(.ph-typed) { background: var(--proto-bg); border: var(--focus-w) solid var(--proto-blue); display: grid; align-items: center; justify-content: start; padding-left: calc(20 * var(--u)); }
+  .glass :global(.ph-typed::before) { content: '••••••••'; font: var(--fw-medium) calc(16 * var(--u)) / 1 var(--font-sub); color: var(--on-media); }
+
+  .glass :global(.ph-tx) { position: absolute; display: flex; align-items: center; white-space: pre-line; pointer-events: none; font: var(--fw-light) calc(var(--fs, 12) * var(--u)) / var(--lh-card) var(--font-display); color: var(--on-media); }
+  .glass :global(.ph-tx span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .glass :global(.ph-tx.ph-person) { --fs: 16; justify-content: center; text-align: center; }
+  .glass :global(.ph-qr) { --fs: 10; justify-content: center; }
+  .glass :global(.ph-note) { --fs: 11; justify-content: center; text-align: center; color: var(--on-media-muted); font-family: var(--font-sub); }
+  .glass :global(.ph-avatar) { position: absolute; display: grid; place-items: center; border-radius: var(--r-pill); background: var(--proto-blue); font: var(--fw-medium) calc(28 * var(--u)) / 1 var(--font-display); pointer-events: none; -webkit-mask: radial-gradient(circle at 89% 83%, transparent calc(16 * var(--u)), currentColor calc(16.5 * var(--u))); mask: radial-gradient(circle at 89% 83%, transparent calc(16 * var(--u)), currentColor calc(16.5 * var(--u))); }
+  .glass :global(.ph-input) {
+    position: absolute; z-index: var(--z-above); min-width: 0; padding: 0 calc(20 * var(--u)); border: var(--border-w) solid var(--proto-field); border-radius: calc(8 * var(--u));
+    background: var(--proto-bg); color: var(--on-media); font: var(--fw-regular) var(--fs-md) / 1 var(--font-sub); user-select: text; -webkit-user-select: text;
+  }
+  .glass :global(.ph-input::placeholder) { color: var(--on-media-muted); }
+  .glass :global(.ph-input:focus) { outline: none; border: var(--focus-w) solid var(--proto-blue); }
+
+  .glass :global(.ph-strip) { position: absolute; overflow: auto hidden; scrollbar-width: none; background: var(--proto-bg); white-space: nowrap; }
+  .glass :global(.ph-row) { position: relative; display: inline-block; width: calc(430 * var(--u)); margin: calc(1 * var(--u)) calc(24 * var(--u)) 0 calc(var(--x0) * var(--u)); }
+
+  .glass :global(.ph-over.ph-pass) { pointer-events: none; }
+  .glass :global(.ph-dim) { background: color-mix(in srgb, var(--proto-black) calc(var(--dim) * 100%), transparent); }
+  .glass :global(.ph-panel) { position: absolute; }
+  .glass :global(.ph-sheet) { border-radius: calc(24 * var(--u)) calc(24 * var(--u)) 0 0; overflow: hidden; background: var(--proto-bg); }
+  .glass :global(:is(.ph-center, .ph-free) > img) { height: 100%; }
+
+  @media (min-width: 960px) {
+    h2 { margin-top: var(--s-4); }
+    h2 br { display: inline; }
+    .warn { margin-top: var(--s-6); }
+    .proto .btn { margin-top: var(--s-7); }
+    .proto { grid-template-columns: minmax(0, var(--proto-tx-w)) minmax(0, 1fr); gap: var(--s-8); align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .glass :global(.ph-splash img) { animation: none; } }
+</style>

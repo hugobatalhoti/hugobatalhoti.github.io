@@ -1,0 +1,130 @@
+---
+/**
+ * User flow em desenho vetorial: o mapa inteiro, com todos os passos ligados.
+ * O texto vem do case (userFlow em pt.mdx/en.mdx): uma linha por passo, 2 espaços = um nível para dentro.
+ * Filho único segue na mesma linha; vários filhos abrem em leque. Nítido em qualquer zoom, nos dois temas.
+ * "Explorar fluxo" abre o mesmo desenho em tela cheia, com zoom e arraste (src/scripts/flowmap.ts).
+ */
+import Icon from '../ui/Icon.astro';
+import { t as dict, type Lang } from '../../i18n/ui';
+
+interface Props { text: string; lang: Lang }
+type Node = { t: string; lines: string[]; kids: Node[]; x: number; y: number; w: number; h: number };
+const { text, lang } = Astro.props;
+const d = dict(lang).case;
+
+const FS = 12, LH = 16, ROW = 8, GAP = 36, WRAP = 28, PAD = 8;
+/** largura aproximada em Inter 12: letras largas, estreitas e o resto */
+const tw = (s: string) => [...s].reduce((n, c) => n + (/[mwMW%]/.test(c) ? 10.2 : /[ijlI.,/()' ]/.test(c) ? 3.6 : /[ftr]/.test(c) ? 4.8 : /[A-Z]/.test(c) ? 8.4 : 7), 0);
+const wrap = (t: string) => t.split(' ').reduce<string[]>((a, w) => {
+  const last = a[a.length - 1];
+  if (last !== undefined && `${last} ${w}`.length <= WRAP) a[a.length - 1] = `${last} ${w}`;
+  else a.push(w);
+  return a;
+}, []);
+
+let root!: Node;
+const stack: Node[] = [];
+for (const raw of text.split('\n').filter((l) => l.trim())) {
+  const depth = Math.floor((raw.length - raw.trimStart().length) / 2);
+  const t = raw.trim(), lines = wrap(t);
+  const node: Node = { t, lines, kids: [], x: 0, y: 0, w: Math.max(...lines.map(tw)), h: lines.length * LH };
+  if (depth) stack[depth - 1].kids.push(node); else root = node;
+  stack.length = depth;
+  stack.push(node);
+}
+
+/** posiciona o ramo a partir de x e devolve a próxima linha livre */
+function place(n: Node, x: number, top: number): number {
+  // nomes em destaque são mais pesados: um pouco mais de largura
+  if (n.kids.length > 1 || n === root) n.w *= 1.1;
+  n.x = x;
+  let y = top;
+  for (const k of n.kids) y = place(k, x + n.w + GAP, y);
+  if (!n.kids.length) { n.y = top + n.h / 2; return top + n.h + ROW; }
+  n.y = (n.kids[0].y + n.kids[n.kids.length - 1].y) / 2;
+  return Math.max(y, n.y + n.h / 2 + ROW);
+}
+const flat = (n: Node): Node[] => [n, ...n.kids.flatMap(flat)];
+const link = (a: Node, b: Node) => {
+  const x1 = a.x + a.w + PAD, x2 = b.x - PAD, m = x1 + 8;
+  return Math.abs(a.y - b.y) < 0.5 ? `M${x1} ${a.y}H${x2}` : `M${x1} ${a.y}H${m}C${m + 8} ${a.y} ${m} ${b.y} ${x2} ${b.y}`;
+};
+const H = place(root, 0, 0) - ROW;
+const all = flat(root);
+const W = Math.max(...all.map((n) => n.x + n.w)) + PAD;
+---
+
+<div class="uf" data-flowmap>
+  <div class="uf-head">
+    <p>{d.userFlowText}</p>
+    <button class="btn btn-secondary btn-sm" type="button" data-flow-open><Icon name="maximize-2" /><span>{d.flowExplore}</span></button>
+  </div>
+  <button class="uf-card" type="button" data-flow-open aria-label={d.flowExplore}>
+    <svg viewBox={`0 ${-PAD} ${W.toFixed(1)} ${(H + PAD * 2).toFixed(1)}`} data-w={W.toFixed(1)} data-h={(H + PAD).toFixed(1)} role="img" aria-label={`${d.userFlow}: ${all.map((n) => n.t).join(', ')}`} data-flow-svg>
+      <g>
+        {all.flatMap((n) => n.kids.map((k) => <path d={link(n, k)} />))}
+        {all.filter((n) => n.kids.length).map((n) => <circle cx={n.x + n.w + PAD + 8} cy={n.y} r="3.5" />)}
+        {all.map((n) => (
+          <text class:list={[(n === root || n.kids.length > 1) && 'uf-strong']} font-size={n === root ? FS + 1 : FS}>
+            {n.lines.map((l, i) => (
+              <tspan x={n.x} y={n.y - ((n.lines.length - 1) * LH) / 2 + i * LH} dy=".35em">{l}</tspan>
+            ))}
+          </text>
+        ))}
+      </g>
+    </svg>
+  </button>
+
+  <dialog class="fm" data-flow-dialog aria-label={d.userFlow}>
+    <div class="fm-stage" data-flow-stage></div>
+    <button class="ibtn fm-close" type="button" data-flow-close aria-label={d.close}><Icon name="x" /></button>
+    <p class="fm-hint">{d.flowHint}</p>
+    <div class="fm-bar">
+      <button class="ibtn" type="button" data-flow-zoom="-1" aria-label={d.zoomOut}><Icon name="minus" /></button>
+      <span class="fm-pct" data-flow-pct aria-live="polite">100%</span>
+      <button class="ibtn" type="button" data-flow-zoom="1" aria-label={d.zoomIn}><Icon name="plus" /></button>
+      <button class="ibtn" type="button" data-flow-fit aria-label={d.flowFit}><Icon name="scan" /></button>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .uf { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
+  .uf-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-4); }
+  .uf-head p { color: var(--text-muted); font: var(--fw-regular) var(--fs-sm) / var(--lh-body) var(--font-sub); }
+  .uf-card {
+    display: block; width: 100%; padding: var(--s-5); cursor: zoom-in;
+    background: var(--bg-elev); border: var(--border-w) solid var(--border); border-radius: var(--r-lg);
+  }
+  .uf-card svg { display: block; width: 100%; height: auto; }
+  @media (max-width: 640px) { .uf-card { padding: var(--s-3); } }
+</style>
+
+<style is:global>
+  [data-flow-svg] path { fill: none; stroke: var(--pc); stroke-width: 1.25; }
+  [data-flow-svg] circle { fill: var(--bg-elev); stroke: var(--pc); stroke-width: 1.5; }
+  [data-flow-svg] text { fill: var(--text-muted); font-family: var(--font-sub); }
+  [data-flow-svg] .uf-strong { fill: var(--text); font-weight: var(--fw-semibold); }
+
+  /* mapa em tela cheia */
+  .fm {
+    position: fixed; inset: 0; z-index: var(--z-lightbox);
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: var(--bg); color: var(--text); overflow: hidden;
+  }
+  .fm::backdrop { background: transparent; }
+  .fm-stage { position: absolute; inset: 0; touch-action: none; cursor: grab; user-select: none; }
+  .fm-stage.is-dragging { cursor: grabbing; }
+  .fm-stage svg { display: block; width: 100%; height: 100%; }
+  .fm .ibtn { background: var(--bg-elev); }
+  .fm .ibtn .i { width: var(--icon-sm); height: var(--icon-sm); }
+  .fm-close { position: absolute; top: var(--s-5); right: var(--gutter); }
+  .fm-hint { position: absolute; left: var(--gutter); bottom: var(--s-5); padding: var(--s-2) var(--s-3); border-radius: var(--r-pill); background: var(--bg-elev); pointer-events: none; font: var(--fw-regular) var(--fs-xs) / var(--lh-snug) var(--font-sub); color: var(--text-muted); }
+  .fm-bar { padding: var(--s-1); border-radius: var(--r-pill); background: var(--bg-elev); position: absolute; right: var(--gutter); bottom: var(--s-5); display: flex; align-items: center; gap: var(--s-2); }
+  .fm-pct { min-width: 4ch; text-align: center; font: var(--fw-medium) var(--fs-xs) / 1 var(--font-sub); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .fm-hint { bottom: auto; top: var(--s-5); max-width: 70%; }
+    .fm-bar { right: auto; left: 50%; translate: -50% 0; }
+  }
+</style>

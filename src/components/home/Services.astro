@@ -1,0 +1,88 @@
+---
+import Icon from '../ui/Icon.astro';
+import AvailCard from '../ui/AvailCard.astro';
+import Tag from '../ui/Tag.astro';
+import SplitText from '../ui/SplitText.astro';
+import { t, type Lang } from '../../i18n/ui';
+import { splitSentences } from '../../scripts/sentences';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="sec" id="services" aria-labelledby="svcH" data-follow>
+  <AvailCard lang={lang} />
+  <div class="container svc-grid">
+    <div class="sec-head" data-seq>
+      <div data-rv><Tag icon="sparkles" text={d.svc.tag} /></div>
+      <SplitText text={d.svc.h} id="svcH" />
+      <p data-rv>{d.svc.p}</p>
+    </div>
+    <ul class="svc" data-rv data-accordion>
+      {
+        d.svc.list.map((s, i) => (
+          <li>
+            <h3>
+              <button class="svc-btn" type="button" aria-expanded="false" aria-controls={`svc${i}`} id={`svcb${i}`}>
+                <span class="ibox"><Icon name={s.icon} /></span>
+                <span>{s.title}</span>
+                <span class="tg" aria-hidden="true"><Icon name="plus" /></span>
+              </button>
+            </h3>
+            <div class="svc-d" id={`svc${i}`} role="region" aria-labelledby={`svcb${i}`}>
+              <div>
+                <div class="svc-in">
+                  <p data-sentences>{splitSentences(s.text).map((f, j, a) => <Fragment><span class="snt">{f}</span>{j < a.length - 1 ? ' ' : ''}</Fragment>)}</p>
+                  <ul class="chips">{s.items.map((c) => <li class="chip"><Icon name={c.icon} />{c.text}</li>)}</ul>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .svc-grid { display: grid; gap: var(--s-6); }
+  /* só as linhas entre os serviços (sem a de cima do primeiro e a de baixo do último) */
+  .svc > li + li { border-top: var(--border-w) solid var(--border); }
+  h3 { font: inherit; }
+  .svc-btn {
+    width: 100%; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4) 0; text-align: left;
+    font: var(--fw-medium) var(--fs-xl) / var(--lh-snug) var(--font-display); font-stretch: var(--stretch-ui);
+  }
+  .svc-btn .ibox { transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out); }
+  .tg {
+    margin-left: auto; width: var(--control-sm); height: var(--control-sm); flex: none; display: grid; place-items: center;
+    border-radius: var(--r-pill); border: var(--border-w) solid var(--border);
+    transition: transform var(--dur-fill) var(--ease-out), background-color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+  }
+  .svc-btn:hover .tg { border-color: var(--border-strong); }
+  .svc-btn[aria-expanded='true'] .tg { transform: rotate(45deg); background: var(--text); color: var(--text-inverse); border-color: var(--text); }
+  .svc-btn[aria-expanded='true'] .ibox { background: var(--text); color: var(--text-inverse); border-color: var(--text); }
+
+  .svc-d {
+    display: grid; grid-template-rows: 0fr; visibility: hidden;
+    transition: grid-template-rows var(--dur-reveal) var(--ease-out), visibility 0s var(--dur-reveal);
+  }
+  .svc-d > div { overflow: hidden; }
+  .svc-in {
+    padding: 0 0 var(--s-5) calc(var(--ibox-md) + var(--s-4));
+    opacity: 0; transform: translateY(calc(var(--rise-sm) * -1));
+    transition: opacity var(--dur-fill) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+  }
+  .svc-in p { margin-bottom: var(--s-4); font: var(--fw-regular) var(--fs-sub) / var(--lh-body) var(--font-sub); color: var(--text-muted); max-width: var(--measure-wide); }
+  li:has(> h3 [aria-expanded='true']) .svc-d {
+    grid-template-rows: 1fr; visibility: visible;
+    transition: grid-template-rows var(--dur-reveal) var(--ease-out), visibility 0s;
+  }
+  li:has(> h3 [aria-expanded='true']) .svc-in { opacity: 1; transform: none; transition-delay: var(--stagger); }
+
+  @media (min-width: 960px) {
+    .svc-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s-8); align-items: start; }
+    .svc-grid .sec-head { position: sticky; top: calc(var(--header-h) + var(--s-5)); }
+  }
+</style>

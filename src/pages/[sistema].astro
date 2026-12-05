@@ -1,0 +1,504 @@
+---
+/**
+ * /sistema — vitrine viva do design system. SÓ EXISTE NO `npm run dev`:
+ * no build de produção getStaticPaths não devolve nenhuma rota, então a página não é publicada.
+ *
+ * Os tokens são lidos direto de src/styles/tokens.css: mudou lá, muda aqui.
+ * Os componentes são as classes reais de ui.css (nada é copiado).
+ */
+import fs from 'node:fs';
+import nodePath from 'node:path';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/ui/Icon.astro';
+import Tag from '../components/ui/Tag.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { sistema: 'sistema' } }] : [];
+}
+
+/* ---------- leitura do tokens.css ---------- */
+type Token = { name: string; value: string; note?: string; light?: string };
+type Group = { title: string; tokens: Token[] };
+
+const css = fs.readFileSync(nodePath.join(process.cwd(), 'src', 'styles', 'tokens.css'), 'utf8');
+const block = (sel: string) => {
+  const i = css.indexOf(sel);
+  return i < 0 ? '' : css.slice(css.indexOf('{', i) + 1, css.indexOf('\n}', i));
+};
+const TOKEN = /^\s*(--[\w-]+):\s*(.+?);\s*(?:\/\*\s*(.*?)\s*\*\/)?\s*$/;
+const HEAD = /^\s*\/\*\s*-{3,}\s*(.+?)\s*-{3,}/;
+
+const groups: Group[] = [];
+for (const line of block(':root').split('\n')) {
+  const h = line.match(HEAD);
+  if (h) { groups.push({ title: h[1], tokens: [] }); continue; }
+  const m = line.match(TOKEN);
+  if (m && groups.length) groups.at(-1)!.tokens.push({ name: m[1], value: m[2], note: m[3] });
+}
+const light = new Map<string, string>();
+for (const line of block('html[data-mode="light"]').split('\n')) {
+  const m = line.match(TOKEN);
+  if (m) light.set(m[1], m[2]);
+}
+for (const g of groups) for (const t of g.tokens) t.light = light.get(t.name);
+
+const find = (start: string) => groups.find((g) => g.title.startsWith(start))?.tokens ?? [];
+const primitives = find('cor: primitivos');
+const semantics = find('cor: semânticos');
+const type = find('tipografia');
+const space = find('espaçamento');
+const radius = find('raio');
+const sizes = find('tamanhos');
+const layout = find('layout');
+const motion = find('movimento');
+const layers = find('camadas');
+const pillT = find('pílula');
+const btnT = find('botão');
+/** rem → px no tamanho base (1rem = 16px) */
+const px = (v: string) => { const m = v.match(/^(-?[\d.]+)rem$/); return m ? `${+m[1] * 16}px` : v; };
+
+const isColor = (t: Token) =>
+  !/shadow|blur/.test(t.name) && /^(#|rgba?\(|color-mix|var\(--(gray|paper|white|brand|figma|green|text|bg))/.test(t.value);
+const semColors = semantics.filter(isColor);
+const semOther = semantics.filter((t) => !isColor(t));
+const fontSizes = type.filter((t) => t.name.startsWith('--fs-'));
+const fonts = type.filter((t) => t.name.startsWith('--font-'));
+const typeOther = type.filter((t) => !t.name.startsWith('--fs-') && !t.name.startsWith('--font-'));
+const spaceSteps = space.filter((t) => /^--s-/.test(t.name));
+const spaceOther = space.filter((t) => !/^--s-/.test(t.name));
+const durations = motion.filter((t) => t.name.startsWith('--dur-'));
+const motionOther = motion.filter((t) => !t.name.startsWith('--dur-'));
+
+const nav = [
+  ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['espaco', 'Espaço'], ['raio', 'Cantos'],
+  ['movimento', 'Movimento'], ['componentes', 'Componentes'], ['icones', 'Ícones'], ['outros', 'Outros valores'],
+];
+const brands = ['whatsapp', 'instagram', 'linkedin', 'behance', 'tiktok', 'figma', 'dribbble', 'mail-fill'];
+const icons = ['arrow-right', 'arrow-up-right', 'mail', 'map-pin', 'clock', 'sparkles', 'layers', 'component', 'layout-grid', 'monitor', 'smartphone', 'palette', 'sun', 'moon', 'x', 'chevron-left', 'chevron-right', 'wallet'];
+---
+
+<Base lang="pt" title="Design system" altPath={{ pt: '/sistema/', en: '/sistema/' }}>
+  <div class="ds container">
+    <header class="ds-head">
+      <span class="badge"><b></b>Página interna · só no seu computador</span>
+      <h1 class="display">Design system</h1>
+      <p class="sub">
+        Tudo o que o site usa, de verdade. Os valores vêm do arquivo <code>tokens.css</code> e os componentes são os
+        mesmos das páginas. Troque o tema no topo para ver o claro e o escuro.
+      </p>
+      <nav class="ds-nav chips" aria-label="Seções">
+        {nav.map(([id, label]) => <a class="chip" href={`#${id}`}>{label}</a>)}
+      </nav>
+    </header>
+
+    <!-- ================= CORES ================= -->
+    <section class="ds-sec" id="cores">
+      <Tag icon="palette" text="Cores" as="h2" />
+      <p class="sub">
+        <strong>Base</strong> são as tintas. <strong>Função</strong> é o que os componentes usam: “fundo”, “texto”, “borda”.
+        Componente nunca usa a tinta direto, sempre a função. É isso que faz o tema claro funcionar.
+      </p>
+
+      <h3 class="ds-h3">Função (muda com o tema)</h3>
+      <div class="sw-grid">
+        {semColors.map((t) => (
+          <figure class="sw">
+            <div class="sw-chip" style={`background: var(${t.name})`}></div>
+            <figcaption>
+              <code>{t.name}</code>
+              <span class="ds-val">escuro: {t.value}</span>
+              {t.light && <span class="ds-val">claro: {t.light}</span>}
+              {t.note && <span class="ds-note">{t.note}</span>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <h3 class="ds-h3">Base</h3>
+      <div class="sw-grid sw-grid-sm">
+        {primitives.map((t) => (
+          <figure class="sw">
+            <div class="sw-chip" style={`background: var(${t.name})`}></div>
+            <figcaption>
+              <code>{t.name}</code>
+              <span class="ds-val">{t.value}</span>
+              {t.note && <span class="ds-note">{t.note}</span>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= TIPOGRAFIA ================= -->
+    <section class="ds-sec" id="tipografia">
+      <Tag icon="type" text="Tipografia" as="h2" />
+      <p class="sub">Blauer Nue nos títulos e na interface. Inter em cinza nos subtítulos e textos de apoio.</p>
+
+      <h3 class="ds-h3">Famílias</h3>
+      <div class="ds-rows">
+        {fonts.map((t) => (
+          <div class="ds-row">
+            <span class="ds-type" style={`font-family: var(${t.name}); font-size: var(--fs-2xl)`}>Portfólio Aa 0123</span>
+            <span class="ds-meta"><code>{t.name}</code>{t.note && <span class="ds-note">{t.note}</span>}</span>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="ds-h3">Pesos da Blauer Nue</h3>
+      <div class="ds-rows">
+        {[['--fw-light', 'Light'], ['--fw-regular', 'Regular'], ['--fw-medium', 'Medium'], ['--fw-semibold', 'SemiBold']].map(([v, n]) => (
+          <div class="ds-row">
+            <span class="ds-type" style={`font: var(${v}) var(--fs-2xl) / var(--lh-tight) var(--font-display)`}>Hugo Batalhoti</span>
+            <span class="ds-meta"><code>{v}</code><span class="ds-note">{n}</span></span>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="ds-h3">Tamanhos</h3>
+      <div class="ds-rows">
+        {fontSizes.map((t) => (
+          <div class="ds-row">
+            <span class="ds-type ds-clip" style={`font-size: var(${t.name})`}>Design que resolve</span>
+            <span class="ds-meta">
+              <code>{t.name}</code>
+              <span class="ds-val">{t.value}</span>
+              {t.note && <span class="ds-note">{t.note}</span>}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="ds-h3">Estilos prontos</h3>
+      <div class="ds-rows">
+        <div class="ds-row"><span class="display ds-clip" style="font-size: var(--fs-3xl)">Título de página</span><span class="ds-meta"><code>.display</code></span></div>
+        <div class="ds-row"><p class="sub">Subtítulo: tudo que vem abaixo de um título. Inter em cinza, sem disputar com o título.</p><span class="ds-meta"><code>.sub</code></span></div>
+      </div>
+    </section>
+
+    <!-- ================= ESPAÇO ================= -->
+    <section class="ds-sec" id="espaco">
+      <Tag icon="ruler" text="Espaço" as="h2" />
+      <p class="sub">
+        A régua de espaços, sempre em múltiplos de 4. Margens, distâncias e respiros usam só estes degraus.
+        Os números valem para o tamanho padrão; em telas grandes o site inteiro cresce junto, na mesma proporção.
+        O 1px é só para bordas e linhas.
+      </p>
+      <div class="ds-rows">
+        {spaceSteps.map((t) => (
+          <div class="ds-row">
+            <span class="bar" style={`width: var(${t.name})`}></span>
+            <span class="ds-meta"><code>{t.name}</code><span class="ds-val">{px(t.value)}</span></span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= RAIO ================= -->
+    <section class="ds-sec" id="raio">
+      <Tag icon="square-round-corner" text="Cantos" as="h2" />
+      <p class="sub">
+        O canto cresce com o tamanho da peça. Dentro de uma moldura, o canto interno é: canto de fora − espaço interno − borda.
+      </p>
+      <div class="r-grid">
+        {radius.map((t) => (
+          <figure class="r-box">
+            <div class="r-shape" style={`border-radius: var(${t.name})`}></div>
+            <figcaption><code>{t.name}</code><span class="ds-val">{t.value}</span>{t.note && <span class="ds-note">{t.note}</span>}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= MOVIMENTO ================= -->
+    <section class="ds-sec" id="movimento">
+      <Tag icon="move" text="Movimento" as="h2" />
+      <p class="sub">Passe o mouse em cada linha para ver a duração na prática. Quem pede menos movimento no aparelho não vê animação.</p>
+      <div class="ds-rows">
+        {durations.map((t) => (
+          <div class="ds-row mv" style={`--d: var(${t.name})`}>
+            <span class="mv-track"><span class="mv-dot"></span></span>
+            <span class="ds-meta"><code>{t.name}</code><span class="ds-val">{t.value}</span>{t.note && <span class="ds-note">{t.note}</span>}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= COMPONENTES ================= -->
+    <section class="ds-sec" id="componentes">
+      <Tag icon="component" text="Componentes" as="h2" />
+      <p class="sub">As peças do site. Peça nova entra aqui primeiro e só depois vai para uma página.</p>
+
+      <h3 class="ds-h3">Botões: estilos e estados</h3>
+      <p class="sub">
+        Aqui os estados aparecem forçados, só para comparar. Na página eles acontecem sozinhos.{' '}
+        <strong>Foco</strong> é o anel que aparece quando a pessoa navega pela tecla Tab.
+        Não temos botão destrutivo nem campo de formulário, porque o portfólio não tem nada que apague dados nem formulário.
+      </p>
+      <div class="st-wrap">
+        <table class="st">
+          <thead>
+            <tr><th></th>{['Normal', 'Hover', 'Pressionado', 'Foco (Tab)', 'Desativado'].map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {[
+              ['Principal', 'btn btn-primary', 'A ação mais importante da tela. No máximo um por bloco.'],
+              ['Secundário', 'btn btn-secondary', 'Ações de apoio, ao lado do principal ou em grupo.'],
+              ['Texto', 'btn btn-text', 'Ação discreta, no meio de um texto ou de uma lista.'],
+            ].map(([n, c, why]) => (
+              <tr>
+                <th><span class="st-name">{n}</span><span class="ds-note">{why}</span><code>.{c.replace(/ /g, ' .')}</code></th>
+                {['', 'is-hover', 'is-active', 'is-focus', ''].map((st, k) => (
+                  <td>
+                    <button class={`${c} ${st}`.trim()} type="button" disabled={k === 4} tabindex="-1">
+                      <span>Ver projetos</span><Icon name="arrow-right" class="i-go" />
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <th><span class="st-name">Ícone</span><span class="ds-note">Ações que todo mundo reconhece pelo ícone. Sempre com nome para leitor de tela.</span><code>.ibtn</code></th>
+              {['', 'is-hover', 'is-active', 'is-focus', ''].map((st, k) => (
+                <td><button class={`ibtn ${st}`.trim()} type="button" disabled={k === 4} tabindex="-1" aria-label="Fechar"><Icon name="x" /></button></td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cp">
+        <div class="cp-demo">
+          <a class="btn btn-primary btn-lg" href="#componentes"><span>Grande</span><Icon name="arrow-right" class="i-go" /></a>
+          <a class="btn btn-primary" href="#componentes"><span>Médio</span><Icon name="arrow-right" class="i-go" /></a>
+          <a class="btn btn-primary btn-sm" href="#componentes"><span>Pequeno</span></a>
+        </div>
+        <div class="cp-info">
+          <h3 class="ds-h3">Tamanhos de botão</h3>
+          <p class="sub">Grande para a ação principal da seção, médio no resto e pequeno no rodapé ou em áreas apertadas. Vale para o principal e o secundário.</p>
+          <code>.btn-lg</code> <code>.btn-sm</code>
+        </div>
+      </div>
+
+      <div class="cp">
+        <div class="cp-demo">
+          <a class="btn btn-primary" href="#componentes"><Icon name="whatsapp" /><span>Chamar no WhatsApp</span></a>
+          <a class="btn btn-secondary" href="#componentes"><Icon name="mail-fill" /><span>E-mail</span></a>
+          <a class="btn btn-secondary" href="#componentes"><Icon name="instagram" /><span>Instagram</span></a>
+        </div>
+        <div class="cp-info">
+          <h3 class="ds-h3">Botão com marca</h3>
+          <p class="sub">Se o botão fala de uma marca, o ícone é o logo dela, preenchido. Num grupo com logos, os outros ícones também ficam preenchidos.</p>
+        </div>
+      </div>
+
+      <h3 class="ds-h3">Pílulas</h3>
+      <p class="sub">
+        Etiqueta de seção, chip, selo e pílula sobre imagem são a <strong>mesma peça</strong>: mesma altura, fonte, espaço e ícone.
+        Só o fundo muda. O ícone fica na cor do texto principal e só ganha cor quando ela diz algo
+        (verde = disponível, cor do projeto na pílula de plataforma).
+      </p>
+      <div class="cp">
+        <div class="cp-demo">
+          <Tag icon="sparkles" text="Serviços" />
+          <span class="chip"><Icon name="monitor" />Web</span>
+          <span class="badge"><b></b>Disponível para projetos</span>
+          <span class="chip">Sem ícone</span>
+          <button class="chip" type="button" role="tab" aria-selected="true">Filtro ativo</button>
+          <button class="chip" type="button" role="tab" aria-selected="false">Filtro</button>
+        </div>
+        <div class="cp-info">
+          <h3 class="ds-h3">No fundo do site</h3>
+          <p class="sub"><strong>Etiqueta</strong>: fica em cima do título, uma por seção. <strong>Chip</strong>: listas curtas (plataforma, entregas) e não é clicável, exceto como filtro das telas de um case (o ativo inverte as cores). <strong>Selo</strong>: mostra um estado que muda, com a bolinha no lugar do ícone.</p>
+          <code>&lt;Tag&gt;</code> <code>.chip</code> <code>.badge</code>
+        </div>
+      </div>
+      <div class="cp">
+        <div class="cp-demo cp-media">
+          <span class="pill" style="--pc: var(--brand-blue)"><Icon name="smartphone" />App mobile</span>
+          <span class="pill"><Icon name="map-pin" />Maringá, PR</span>
+        </div>
+        <div class="cp-info">
+          <h3 class="ds-h3">Sobre imagem</h3>
+          <p class="sub">Em cima de foto ou capa. Vidro escuro, igual nos dois temas.</p>
+          <code>.pill</code>
+        </div>
+      </div>
+
+      <div class="cp">
+        <div class="cp-demo">
+          <span class="ibox"><Icon name="palette" /></span>
+          <span class="ibox"><Icon name="layout-grid" /></span>
+          <span class="ibox"><Icon name="component" /></span>
+        </div>
+        <div class="cp-info">
+          <h3 class="ds-h3">Caixa de ícone</h3>
+          <p class="sub">Ícone que abre um item de lista ou card (serviços, melhorias).</p>
+          <code>.ibox</code>
+        </div>
+      </div>
+
+      <div class="cp">
+        <div class="cp-demo cp-media">
+          <article class="glass-card hello-in">
+            <span class="hello-t hello-t-lg">Olá!</span>
+            <span class="hello-d hello-d-wide">Card de vidro que segue o cursor. <strong>Título, texto e detalhe</strong> com tamanhos fixos.</span>
+            <span class="hello-m">Maringá · 12:00 PM</span>
+          </article>
+        </div>
+        <div class="cp-info">
+          <h3 class="ds-h3">Card de vidro</h3>
+          <p class="sub">Só aparece no hover, seguindo o mouse (hero e contato). No celular, só o do hero.</p>
+          <code>.glass-card .hello-in</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ÍCONES ================= -->
+    <section class="ds-sec" id="icones">
+      <Tag icon="shapes" text="Ícones" as="h2" />
+      <p class="sub">
+        Duas famílias, nunca misturadas no mesmo grupo. <strong>Interface</strong>: Lucide, em traço, com a grossura
+        acompanhando a letra ao lado. <strong>Marcas</strong>: logos oficiais preenchidos.
+      </p>
+      <h3 class="ds-h3">Interface (traço)</h3>
+      <div class="ic-grid">
+        {icons.map((n) => <span class="ic"><Icon name={n} class="i-md" /><code>{n}</code></span>)}
+      </div>
+      <h3 class="ds-h3">Marcas (preenchido)</h3>
+      <div class="ic-grid">
+        {brands.map((n) => <span class="ic"><Icon name={n} class="i-md" /><code>{n}</code></span>)}
+      </div>
+      <h3 class="ds-h3">Traço × texto</h3>
+      <div class="ds-rows">
+        <div class="ds-row"><span><span class="chip"><Icon name="monitor" />Texto regular, traço 2</span></span><span class="ds-meta"><code>--icon-stroke</code><span class="ds-note">pílulas, links</span></span></div>
+        <div class="ds-row"><span><a class="btn btn-secondary" href="#icones"><span>Texto medium, traço 2,25</span><Icon name="arrow-right" class="i-go" /></a></span><span class="ds-meta"><code>--icon-stroke-strong</code><span class="ds-note">botões, menu</span></span></div>
+      </div>
+    </section>
+
+    <!-- ================= OUTROS ================= -->
+    <section class="ds-sec" id="outros">
+      <Tag icon="list" text="Outros valores" as="h2" />
+      <p class="sub">Valores mais técnicos que também fazem parte do sistema.</p>
+      {[
+        ['Cor: efeitos e superfícies', semOther],
+        ['Tipografia: altura de linha, peso, largura', typeOther],
+        ['Espaço: seções e blocos', spaceOther],
+        ['Tamanhos de controle e ícone', sizes],
+        ['Layout e cards', layout],
+        ['Movimento: curvas e distâncias', motionOther],
+        ['Pílula', pillT],
+        ['Botão: estados', btnT],
+        ['Camadas (o que fica por cima)', layers],
+      ].map(([title, list]) => (
+        <details class="ds-more">
+          <summary>{title as string} <span class="ds-val">{(list as Token[]).length}</span></summary>
+          <table>
+            <tbody>
+              {(list as Token[]).map((t) => (
+                <tr>
+                  <td><code>{t.name}</code></td>
+                  <td class="ds-val">{t.value}{t.light && <><br />claro: {t.light}</>}</td>
+                  <td class="ds-note">{t.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      ))}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ds { padding: calc(var(--header-h) + var(--s-8)) 0 var(--s-10); display: grid; gap: var(--case-gap); }
+  .ds-head { display: grid; gap: var(--s-4); justify-items: start; }
+  .ds-head h1 { font-size: var(--fs-3xl); }
+  .ds-nav { margin-top: var(--s-2); }
+  .ds-nav .chip { transition: border-color var(--dur-hover) var(--ease-out); }
+  .ds-nav .chip:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .ds-sec { display: grid; gap: var(--s-5); align-content: start; scroll-margin-top: calc(var(--header-h) + var(--s-5)); }
+  .ds-sec > :global(.tag) { justify-self: start; }
+  .ds-h3 { font: var(--fw-medium) var(--fs-lg) / var(--lh-snug) var(--font-display); margin-top: var(--s-4); }
+  code { font: var(--fw-medium) var(--fs-xs) / var(--lh-snug) ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); }
+  .ds-val { font: var(--fs-xs) / var(--lh-snug) ui-monospace, Consolas, monospace; color: var(--text-subtle); }
+  .ds-note { font: var(--fs-xs) / var(--lh-snug) var(--font-sub); color: var(--text-muted); }
+
+  /* cores */
+  .sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--s-3); }
+  .sw-grid-sm { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  .sw { border: var(--border-w) solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--bg-elev); }
+  .sw-chip { height: 5rem; border-bottom: var(--border-w) solid var(--border); }
+  .sw figcaption { display: grid; gap: var(--s-1); padding: var(--s-3); }
+
+  /* linhas genéricas */
+  .ds-rows { display: grid; border-top: var(--border-w) solid var(--border); }
+  .ds-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--s-5); align-items: center;
+    padding: var(--s-4) 0; border-bottom: var(--border-w) solid var(--border);
+  }
+  .ds-meta { display: grid; gap: var(--s-1); }
+  .ds-type { line-height: var(--lh-tight); }
+  .ds-clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* espaço */
+  .bar { display: block; height: var(--s-4); min-width: var(--s-px); background: var(--brand-blue); border-radius: var(--r-handle); }
+
+  /* cantos */
+  .r-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--s-3); }
+  .r-box figcaption { display: grid; gap: var(--s-1); margin-top: var(--s-3); }
+  .r-shape { aspect-ratio: 1; background: var(--bg-elev); border: var(--border-w) solid var(--border-strong); }
+
+  /* movimento */
+  .mv-track { position: relative; display: block; height: var(--s-4); border-radius: var(--r-pill); background: var(--bg-elev); }
+  .mv-dot {
+    position: absolute; left: 0; top: 0; width: var(--s-4); height: var(--s-4); border-radius: var(--r-pill);
+    background: var(--brand-blue); transition: left var(--d) var(--ease-out);
+  }
+  .mv:hover .mv-dot { left: calc(100% - var(--s-4)); }
+  @media (prefers-reduced-motion: reduce) { .mv-dot { transition: none; } }
+
+  /* componentes */
+  .cp {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-5);
+    padding: var(--s-5); border: var(--border-w) solid var(--border); border-radius: var(--r-xl); background: var(--bg-elev);
+  }
+  .cp-demo {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3);
+    min-height: 9rem; padding: var(--s-5); border-radius: calc(var(--r-xl) - var(--s-5) + var(--s-3));
+    background: var(--bg); border: var(--border-w) solid var(--border);
+  }
+  .cp-media { background: var(--hero-photo-bg); border-color: var(--on-media-border); }
+  .cp-info { display: grid; gap: var(--s-2); align-content: center; justify-items: start; }
+  .cp-info .ds-h3 { margin-top: 0; }
+
+  /* estados dos botões */
+  .st-wrap { overflow-x: auto; border: var(--border-w) solid var(--border); border-radius: var(--r-xl); background: var(--bg-elev); }
+  .st { margin: 0; min-width: 60rem; }
+  .st th, .st td { padding: var(--s-5) var(--s-4); text-align: left; vertical-align: middle; }
+  .st thead th { font: var(--fw-regular) var(--fs-xs) / 1 var(--font-text); color: var(--text-subtle); border-top: 0; padding-block: var(--s-4); }
+  .st tbody th { display: grid; gap: var(--s-1); max-width: 14rem; font-weight: var(--fw-regular); }
+  .st td, .st tbody th { border-top: var(--border-w) solid var(--border); }
+  .st-name { font: var(--fw-medium) var(--fs-md) / var(--lh-snug) var(--font-display); }
+
+  /* ícones */
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--s-2); }
+  .ic {
+    display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-4) var(--s-2);
+    border: var(--border-w) solid var(--border); border-radius: var(--r-md); background: var(--bg-elev);
+  }
+
+  /* outros valores */
+  .ds-more { border-top: var(--border-w) solid var(--border); }
+  .ds-more:last-child { border-bottom: var(--border-w) solid var(--border); }
+  .ds-more summary {
+    display: flex; justify-content: space-between; padding: var(--s-4) 0; cursor: pointer;
+    font: var(--fw-medium) var(--fs-md) / var(--lh-snug) var(--font-display);
+  }
+  table { width: 100%; border-collapse: collapse; margin-bottom: var(--s-5); }
+  td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-top: var(--border-w) solid var(--border); vertical-align: top; }
+
+  @media (max-width: 820px) {
+    .ds-row, .cp { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,401 @@
+name: Foldfy
+order: 0
+year: "2026"
+draft: false
+color: "#9654F4"
+onColor: "#FFFFFF"
+kind: desk
+platformIcon: layout-dashboard
+
+card:
+  desktop: ./img/foldfy-cover.jpg
+  mobile: ./img/foldfy-cover.jpg
+  position: 50% 60%
+  positionMobile: 50% 60%
+  alt:
+    pt: Monitor com a tela de carteiras da Foldfy, diante de um brilho roxo
+    en: Monitor showing Foldfy’s wallets screen, in front of a purple glow
+
+# Telas do produto por categoria (seção "Telas"). Cada tela tem a versão escura (src) e a clara
+# (srcLight); a página mostra a do tema do site. Modais aparecem sobre a tela que os abre, escurecida.
+# hover/hoverLight: segundo estado da tela, que alterna com o primeiro no bloco (ex.: hover de um botão).
+# Até 4 telas: grade fixa de 2 colunas; 5 ou mais: fileira 2 x 2 (scroll: true). Gerado por gen3.cjs.
+screenGroups:
+  - { id: acesso, scroll: false, title: { pt: "Acesso", en: "Access" }, text: { pt: "Entrar, criar a conta, confirmar o código e aceitar os termos antes do primeiro uso.", en: "Sign in, create the account, confirm the code and accept the terms before first use." } }
+  - { id: onboarding, scroll: true, title: { pt: "Onboarding", en: "Onboarding" }, text: { pt: "Os quatro passos do primeiro acesso, o barquinho de papel e depois o tour Conheça a Foldfy pelas áreas principais.", en: "The four first-visit steps, the paper boat and then the Meet Foldfy tour through the main areas." } }
+  - { id: dashboard, scroll: false, title: { pt: "Dashboard", en: "Dashboard" }, text: { pt: "O portfólio inteiro numa tela: valor total, evolução e distribuição, em barras ou em gráficos.", en: "The whole portfolio on one screen: total value, growth and allocation, as bars or charts." } }
+  - { id: carteiras, scroll: false, title: { pt: "Carteiras", en: "Wallets" }, text: { pt: "Carteiras e corretoras lado a lado; cada uma abre com os seus ativos.", en: "Wallets and exchanges side by side; each one opens with its assets." } }
+  - { id: ativos, scroll: false, title: { pt: "Ativos", en: "Assets" }, text: { pt: "Cada ativo com preço, variação e em quais carteiras e corretoras ele está.", en: "Every asset with price, change and which wallets and exchanges hold it." } }
+  - { id: transacoes, scroll: false, title: { pt: "Transações", en: "Transactions" }, text: { pt: "O histórico de todas as carteiras e corretoras numa lista só.", en: "The history of every wallet and exchange in a single list." } }
+  - { id: defi, scroll: false, title: { pt: "DeFi", en: "DeFi" }, text: { pt: "Posições em protocolos junto com o resto do portfólio, adicionadas em três passos.", en: "Protocol positions alongside the rest of the portfolio, added in three steps." } }
+  - { id: noticias, scroll: false, title: { pt: "Notícias", en: "News" }, text: { pt: "Notícias do mercado escolhidas a partir dos ativos da pessoa.", en: "Market news picked from the person’s own assets." } }
+  - { id: config, scroll: false, title: { pt: "Configurações", en: "Settings" }, text: { pt: "Uma janela só, dividida em seções: geral, sincronização, notificações, segurança, dados e suporte.", en: "A single window split into sections: general, sync, notifications, security, data and support." } }
+  - { id: erros, scroll: true, title: { pt: "Erros e avisos", en: "Errors and notices" }, text: { pt: "O que aparece quando algo sai do esperado, sempre com uma saída clara.", en: "What shows when something goes wrong, always with a clear way out." } }
+
+gallery:
+  - src: ./telas/g-acesso-login-d.webp
+    srcLight: ./telas/g-acesso-login-l.webp
+    kind: tela
+    group: acesso
+    icon: log-in
+    title: { pt: "Login", en: "Sign in" }
+    text: { pt: "Entrada por e-mail ou por Google, Apple e GitHub.", en: "Sign in with email or with Google, Apple and GitHub." }
+    alt: { pt: "Tela Login da Foldfy", en: "Foldfy Sign in screen" }
+  - src: ./telas/g-acesso-criar-d.webp
+    srcLight: ./telas/g-acesso-criar-l.webp
+    kind: tela
+    group: acesso
+    icon: user-plus
+    title: { pt: "Cadastro", en: "Sign up" }
+    text: { pt: "Nome, e-mail e senha, ou cadastro com uma conta social.", en: "Name, email and password, or sign up with a social account." }
+    alt: { pt: "Tela Cadastro da Foldfy", en: "Foldfy Sign up screen" }
+  - src: ./telas/g-acesso-codigo-d.webp
+    srcLight: ./telas/g-acesso-codigo-l.webp
+    kind: tela
+    group: acesso
+    icon: shield-check
+    title: { pt: "Confirmação de código", en: "Code confirmation" }
+    text: { pt: "Código de seis dígitos enviado por e-mail.", en: "Six-digit code sent by email." }
+    alt: { pt: "Tela Confirmação de código da Foldfy", en: "Foldfy Code confirmation screen" }
+  - src: ./telas/g-acesso-termos-d.webp
+    srcLight: ./telas/g-acesso-termos-l.webp
+    kind: tela
+    group: acesso
+    icon: file-check
+    title: { pt: "Aceite dos termos", en: "Accepting the terms" }
+    text: { pt: "Termos de uso e política de privacidade lidos sem sair da tela.", en: "Terms of use and privacy policy read without leaving the screen." }
+    alt: { pt: "Tela Aceite dos termos da Foldfy", en: "Foldfy Accepting the terms screen" }
+  - src: ./telas/g-onb-boas-vindas-d.webp
+    srcLight: ./telas/g-onb-boas-vindas-l.webp
+    kind: tela
+    group: onboarding
+    icon: hand
+    title: { pt: "Passo 1: boas-vindas", en: "Step 1: welcome" }
+    text: { pt: "Apresenta o que vem pela frente em quatro passos.", en: "Shows what comes next in four steps." }
+    alt: { pt: "Tela Passo 1: boas-vindas da Foldfy", en: "Foldfy Step 1: welcome screen" }
+  - src: ./telas/g-onb-nivel-d.webp
+    srcLight: ./telas/g-onb-nivel-l.webp
+    kind: tela
+    group: onboarding
+    icon: graduation-cap
+    title: { pt: "Passo 2: nível de conhecimento", en: "Step 2: knowledge level" }
+    text: { pt: "Quanto a pessoa já conhece de cripto, para ajustar a linguagem.", en: "How much they already know about crypto, to adjust the language." }
+    alt: { pt: "Tela Passo 2: nível de conhecimento da Foldfy", en: "Foldfy Step 2: knowledge level screen" }
+  - src: ./telas/g-onb-personalizacao-d.webp
+    srcLight: ./telas/g-onb-personalizacao-l.webp
+    kind: tela
+    group: onboarding
+    icon: palette
+    title: { pt: "Passo 3: personalização", en: "Step 3: personalization" }
+    text: { pt: "Tema claro ou escuro e moeda principal escolhidos logo no começo.", en: "Light or dark theme and main currency picked right at the start." }
+    alt: { pt: "Tela Passo 3: personalização da Foldfy", en: "Foldfy Step 3: personalization screen" }
+  - src: ./telas/g-onb-primeira-carteira-d.webp
+    srcLight: ./telas/g-onb-primeira-carteira-l.webp
+    kind: tela
+    group: onboarding
+    icon: wallet
+    title: { pt: "Passo 4: primeira carteira", en: "Step 4: first wallet" }
+    text: { pt: "Conectar a primeira carteira ou deixar para depois.", en: "Connect the first wallet or leave it for later." }
+    alt: { pt: "Tela Passo 4: primeira carteira da Foldfy", en: "Foldfy Step 4: first wallet screen" }
+  - src: ./telas/g-onb-nft-d.webp
+    srcLight: ./telas/g-onb-nft-l.webp
+    kind: tela
+    group: onboarding
+    icon: sailboat
+    title: { pt: "Barquinho de papel", en: "Paper boat" }
+    text: { pt: "O primeiro NFT de presente ao terminar: o começo de uma coleção.", en: "The first NFT as a gift at the end: the start of a collection." }
+    alt: { pt: "Tela Barquinho de papel da Foldfy", en: "Foldfy Paper boat screen" }
+  - src: ./telas/g-onb-tour-dash-d.webp
+    srcLight: ./telas/g-onb-tour-dash-l.webp
+    kind: tela
+    group: onboarding
+    icon: map
+    title: { pt: "Conheça a Foldfy: dashboard", en: "Meet Foldfy: dashboard" }
+    text: { pt: "Etapa 1 do tour: o valor total e a evolução do portfólio.", en: "Tour step 1: total value and portfolio growth." }
+    alt: { pt: "Tela Conheça a Foldfy: dashboard da Foldfy", en: "Foldfy Meet Foldfy: dashboard screen" }
+  - src: ./telas/g-onb-tour-cart-d.webp
+    srcLight: ./telas/g-onb-tour-cart-l.webp
+    kind: tela
+    group: onboarding
+    icon: map
+    title: { pt: "Conheça a Foldfy: carteiras", en: "Meet Foldfy: wallets" }
+    text: { pt: "Etapa 2: onde ficam as carteiras e as corretoras.", en: "Step 2: where wallets and exchanges live." }
+    alt: { pt: "Tela Conheça a Foldfy: carteiras da Foldfy", en: "Foldfy Meet Foldfy: wallets screen" }
+  - src: ./telas/g-onb-tour-tx-d.webp
+    srcLight: ./telas/g-onb-tour-tx-l.webp
+    kind: tela
+    group: onboarding
+    icon: map
+    title: { pt: "Conheça a Foldfy: transações", en: "Meet Foldfy: transactions" }
+    text: { pt: "Etapa 3: o histórico de todas as contas.", en: "Step 3: the history of every account." }
+    alt: { pt: "Tela Conheça a Foldfy: transações da Foldfy", en: "Foldfy Meet Foldfy: transactions screen" }
+  - src: ./telas/g-onb-tour-ativ-d.webp
+    srcLight: ./telas/g-onb-tour-ativ-l.webp
+    kind: tela
+    group: onboarding
+    icon: map
+    title: { pt: "Conheça a Foldfy: ativos", en: "Meet Foldfy: assets" }
+    text: { pt: "Etapa 4: cada ativo e onde ele está.", en: "Step 4: every asset and where it is held." }
+    alt: { pt: "Tela Conheça a Foldfy: ativos da Foldfy", en: "Foldfy Meet Foldfy: assets screen" }
+  - src: ./telas/g-onb-tour-defi-d.webp
+    srcLight: ./telas/g-onb-tour-defi-l.webp
+    kind: tela
+    group: onboarding
+    icon: map
+    title: { pt: "Conheça a Foldfy: DeFi", en: "Meet Foldfy: DeFi" }
+    text: { pt: "Etapa 5: as posições em protocolos.", en: "Step 5: protocol positions." }
+    alt: { pt: "Tela Conheça a Foldfy: DeFi da Foldfy", en: "Foldfy Meet Foldfy: DeFi screen" }
+  - src: ./telas/g-onb-tour-news-d.webp
+    srcLight: ./telas/g-onb-tour-news-l.webp
+    kind: tela
+    group: onboarding
+    icon: map
+    title: { pt: "Conheça a Foldfy: notícias", en: "Meet Foldfy: news" }
+    text: { pt: "Etapa 6: as notícias ligadas aos ativos da pessoa.", en: "Step 6: news tied to the person’s assets." }
+    alt: { pt: "Tela Conheça a Foldfy: notícias da Foldfy", en: "Foldfy Meet Foldfy: news screen" }
+  - src: ./telas/g-dash-d.webp
+    srcLight: ./telas/g-dash-l.webp
+    kind: tela
+    group: dashboard
+    icon: layout-dashboard
+    title: { pt: "Dashboard", en: "Dashboard" }
+    text: { pt: "Valor total, evolução em 30 dias e distribuição por token, carteira e corretora em barras.", en: "Total value, 30-day growth and allocation by token, wallet and exchange as bars." }
+    alt: { pt: "Tela Dashboard da Foldfy", en: "Foldfy Dashboard screen" }
+  - src: ./telas/g-dash-24h-d.webp
+    srcLight: ./telas/g-dash-24h-l.webp
+    kind: tela
+    group: dashboard
+    icon: chart-pie
+    title: { pt: "Dashboard em gráficos", en: "Dashboard with charts" }
+    text: { pt: "O mesmo painel no período de 24 horas, com a distribuição em gráficos.", en: "The same dashboard over 24 hours, with the allocation as charts." }
+    alt: { pt: "Tela Dashboard em gráficos da Foldfy", en: "Foldfy Dashboard with charts screen" }
+  - src: ./telas/g-cart-d.webp
+    srcLight: ./telas/g-cart-l.webp
+    kind: tela
+    group: carteiras
+    icon: wallet-cards
+    title: { pt: "Carteiras", en: "Wallets" }
+    text: { pt: "Carteiras e corretoras em cards, com saldo e principal ativo.", en: "Wallets and exchanges as cards, with balance and top asset." }
+    alt: { pt: "Tela Carteiras da Foldfy", en: "Foldfy Wallets screen" }
+  - src: ./telas/g-cart-detalhe-d.webp
+    srcLight: ./telas/g-cart-detalhe-l.webp
+    kind: tela
+    group: carteiras
+    icon: wallet
+    title: { pt: "Carteira Rabby", en: "Rabby wallet" }
+    text: { pt: "Saldo, variação e cada ativo da carteira, com preço e peso no total.", en: "Balance, change and every asset in the wallet, with price and share of the total." }
+    alt: { pt: "Tela Carteira Rabby da Foldfy", en: "Foldfy Rabby wallet screen" }
+  - src: ./telas/g-cart-backpack-d.webp
+    srcLight: ./telas/g-cart-backpack-l.webp
+    kind: tela
+    group: carteiras
+    icon: notebook-pen
+    title: { pt: "Corretora Backpack", en: "Backpack exchange" }
+    text: { pt: "Registro manual: os ativos são lançados à mão, com a opção de adicionar transações.", en: "Manual entry: assets are added by hand, with the option to add transactions." }
+    alt: { pt: "Tela Corretora Backpack da Foldfy", en: "Foldfy Backpack exchange screen" }
+  - src: ./telas/g-cart-binance-detalhe-d.webp
+    srcLight: ./telas/g-cart-binance-detalhe-l.webp
+    kind: tela
+    group: carteiras
+    icon: refresh-cw
+    title: { pt: "Corretora Binance", en: "Binance exchange" }
+    text: { pt: "Sincronização automática: os saldos chegam direto da corretora.", en: "Automatic sync: balances come straight from the exchange." }
+    alt: { pt: "Tela Corretora Binance da Foldfy", en: "Foldfy Binance exchange screen" }
+  - src: ./telas/g-ativ-d.webp
+    srcLight: ./telas/g-ativ-l.webp
+    kind: tela
+    group: ativos
+    icon: coins
+    title: { pt: "Ativos", en: "Assets" }
+    text: { pt: "Tabela com preço, variação, quantidade e onde cada ativo está.", en: "Table with price, change, amount and where each asset is held." }
+    alt: { pt: "Tela Ativos da Foldfy", en: "Foldfy Assets screen" }
+  - src: ./telas/g-ativ-detalhe-d.webp
+    srcLight: ./telas/g-ativ-detalhe-l.webp
+    kind: tela
+    group: ativos
+    icon: chart-line
+    title: { pt: "Detalhes do ativo", en: "Asset details" }
+    text: { pt: "Gráfico de preço por período e a posição em cada conta.", en: "Price chart by period and the position in each account." }
+    alt: { pt: "Tela Detalhes do ativo da Foldfy", en: "Foldfy Asset details screen" }
+  - src: ./telas/g-ativ-contas-d.webp
+    srcLight: ./telas/g-ativ-contas-l.webp
+    kind: tela
+    group: ativos
+    icon: list-filter
+    title: { pt: "Filtro de contas", en: "Account filter" }
+    text: { pt: "A seta abre a lista de carteiras e corretoras, para ver só os ativos das contas escolhidas.", en: "The arrow opens the list of wallets and exchanges, to see only the assets in the chosen accounts." }
+    alt: { pt: "Tela Filtro de contas da Foldfy", en: "Foldfy Account filter screen" }
+  - src: ./telas/g-tx-hover-d.webp
+    srcLight: ./telas/g-tx-hover-l.webp
+    hover: ./telas/g-tx-hover-bc-d.webp
+    hoverLight: ./telas/g-tx-hover-bc-l.webp
+    kind: tela
+    group: transacoes
+    icon: arrow-left-right
+    title: { pt: "Histórico de transações", en: "Transaction history" }
+    text: { pt: "Compras, vendas e transferências, com filtros por conta, rede e período. A seta no fim da linha abre a transação na blockchain.", en: "Buys, sells and transfers, with filters by account, network and period. The arrow at the end of the row opens the transaction on the blockchain." }
+    alt: { pt: "Tela Histórico de transações da Foldfy", en: "Foldfy Transaction history screen" }
+  - src: ./telas/g-tx-relatorio-d.webp
+    srcLight: ./telas/g-tx-relatorio-l.webp
+    kind: tela
+    group: transacoes
+    icon: file-down
+    title: { pt: "Exportar relatório", en: "Export report" }
+    text: { pt: "O histórico de transações do período escolhido, em PDF ou CSV.", en: "The transaction history for the chosen period, as PDF or CSV." }
+    alt: { pt: "Tela Exportar relatório da Foldfy", en: "Foldfy Export report screen" }
+  - src: ./telas/g-defi-d.webp
+    srcLight: ./telas/g-defi-l.webp
+    kind: tela
+    group: defi
+    icon: layers
+    title: { pt: "DeFi", en: "DeFi" }
+    text: { pt: "Protocolos, valores aplicados, rendimento e fator de saúde.", en: "Protocols, amounts supplied, yield and health factor." }
+    alt: { pt: "Tela DeFi da Foldfy", en: "Foldfy DeFi screen" }
+  - src: ./telas/g-defi-protocolo-1-d.webp
+    srcLight: ./telas/g-defi-protocolo-1-l.webp
+    kind: tela
+    group: defi
+    icon: search
+    title: { pt: "Adicionar protocolo", en: "Add protocol" }
+    text: { pt: "Passo 1: escolher o protocolo por categoria.", en: "Step 1: pick the protocol by category." }
+    alt: { pt: "Tela Adicionar protocolo da Foldfy", en: "Foldfy Add protocol screen" }
+  - src: ./telas/g-defi-protocolo-2-d.webp
+    srcLight: ./telas/g-defi-protocolo-2-l.webp
+    kind: tela
+    group: defi
+    icon: link
+    title: { pt: "Escolher carteiras", en: "Choose wallets" }
+    text: { pt: "Passo 2: quais carteiras usam o protocolo.", en: "Step 2: which wallets use the protocol." }
+    alt: { pt: "Tela Escolher carteiras da Foldfy", en: "Foldfy Choose wallets screen" }
+  - src: ./telas/g-defi-protocolo-3-d.webp
+    srcLight: ./telas/g-defi-protocolo-3-l.webp
+    kind: tela
+    group: defi
+    icon: list-checks
+    title: { pt: "Revisar posições", en: "Review positions" }
+    text: { pt: "Passo 3: as posições encontradas, antes de adicionar.", en: "Step 3: the positions found, before adding them." }
+    alt: { pt: "Tela Revisar posições da Foldfy", en: "Foldfy Review positions screen" }
+  - src: ./telas/g-news-d.webp
+    srcLight: ./telas/g-news-l.webp
+    kind: tela
+    group: noticias
+    icon: newspaper
+    title: { pt: "Notícias", en: "News" }
+    text: { pt: "Notícias recentes dos ativos que a pessoa tem.", en: "Recent news about the assets the person holds." }
+    alt: { pt: "Tela Notícias da Foldfy", en: "Foldfy News screen" }
+  - src: ./telas/g-news-filtro-d.webp
+    srcLight: ./telas/g-news-filtro-l.webp
+    kind: tela
+    group: noticias
+    icon: sliders-horizontal
+    title: { pt: "Filtro personalizado", en: "Custom filter" }
+    text: { pt: "Em Personalizado, a pessoa escolhe ativo por ativo de quais quer ver notícias.", en: "With Custom, the person picks asset by asset which news to see." }
+    alt: { pt: "Tela Filtro personalizado da Foldfy", en: "Foldfy Custom filter screen" }
+  - src: ./telas/g-cfg-1-d.webp
+    srcLight: ./telas/g-cfg-1-l.webp
+    kind: tela
+    group: config
+    icon: settings
+    title: { pt: "Geral", en: "General" }
+    text: { pt: "Avatar, nome, localização, moeda principal e idioma.", en: "Avatar, name, location, main currency and language." }
+    alt: { pt: "Tela Geral da Foldfy", en: "Foldfy General screen" }
+  - src: ./telas/g-cfg-2-d.webp
+    srcLight: ./telas/g-cfg-2-l.webp
+    kind: tela
+    group: config
+    icon: refresh-cw
+    title: { pt: "Sincronização e notificações", en: "Sync and notifications" }
+    text: { pt: "De quanto em quanto tempo as contas atualizam e quais avisos chegam.", en: "How often accounts refresh and which alerts arrive." }
+    alt: { pt: "Tela Sincronização e notificações da Foldfy", en: "Foldfy Sync and notifications screen" }
+  - src: ./telas/g-cfg-3-d.webp
+    srcLight: ./telas/g-cfg-3-l.webp
+    kind: tela
+    group: config
+    icon: lock
+    title: { pt: "Segurança", en: "Security" }
+    text: { pt: "E-mail, senha, verificação em duas etapas e sessões ativas.", en: "Email, password, two-step verification and active sessions." }
+    alt: { pt: "Tela Segurança da Foldfy", en: "Foldfy Security screen" }
+  - src: ./telas/g-cfg-4-d.webp
+    srcLight: ./telas/g-cfg-4-l.webp
+    kind: tela
+    group: config
+    icon: database
+    title: { pt: "Dados, suporte e conta", en: "Data, support and account" }
+    text: { pt: "Exportar os dados, pedir ajuda e excluir a conta.", en: "Export data, get help and delete the account." }
+    alt: { pt: "Tela Dados, suporte e conta da Foldfy", en: "Foldfy Data, support and account screen" }
+  - src: ./telas/g-out-404-d.webp
+    srcLight: ./telas/g-out-404-l.webp
+    kind: tela
+    group: erros
+    icon: file-question-mark
+    title: { pt: "Erro 404", en: "404 error" }
+    text: { pt: "Página não encontrada, com o caminho de volta.", en: "Page not found, with the way back." }
+    alt: { pt: "Tela Erro 404 da Foldfy", en: "Foldfy 404 error screen" }
+  - src: ./telas/g-out-500-d.webp
+    srcLight: ./telas/g-out-500-l.webp
+    kind: tela
+    group: erros
+    icon: server-crash
+    title: { pt: "Erro 500", en: "500 error" }
+    text: { pt: "Falha do servidor, com a opção de tentar de novo.", en: "Server failure, with the option to try again." }
+    alt: { pt: "Tela Erro 500 da Foldfy", en: "Foldfy 500 error screen" }
+  - src: ./telas/g-out-sem-conexao-d.webp
+    srcLight: ./telas/g-out-sem-conexao-l.webp
+    kind: tela
+    group: erros
+    icon: wifi-off
+    title: { pt: "Sem conexão", en: "No connection" }
+    text: { pt: "Sem internet, com o botão para tentar de novo.", en: "No internet, with a button to try again." }
+    alt: { pt: "Tela Sem conexão da Foldfy", en: "Foldfy No connection screen" }
+  - src: ./telas/g-out-manutencao-d.webp
+    srcLight: ./telas/g-out-manutencao-l.webp
+    kind: tela
+    group: erros
+    icon: wrench
+    title: { pt: "Em manutenção", en: "Under maintenance" }
+    text: { pt: "Aviso de parada programada.", en: "Scheduled downtime notice." }
+    alt: { pt: "Tela Em manutenção da Foldfy", en: "Foldfy Under maintenance screen" }
+  - src: ./telas/g-acesso-login-erro-d.webp
+    srcLight: ./telas/g-acesso-login-erro-l.webp
+    kind: tela
+    group: erros
+    icon: lock
+    title: { pt: "Senha incorreta", en: "Wrong password" }
+    text: { pt: "E-mail ou senha incorretos, avisados no próprio campo.", en: "Wrong email or password, flagged right in the field." }
+    alt: { pt: "Tela Senha incorreta da Foldfy", en: "Foldfy Wrong password screen" }
+  - src: ./telas/g-acesso-codigo-incorreto-d.webp
+    srcLight: ./telas/g-acesso-codigo-incorreto-l.webp
+    kind: tela
+    group: erros
+    icon: circle-x
+    title: { pt: "Código incorreto", en: "Wrong code" }
+    text: { pt: "O código de confirmação não confere.", en: "The confirmation code does not match." }
+    alt: { pt: "Tela Código incorreto da Foldfy", en: "Foldfy Wrong code screen" }
+  - src: ./telas/g-erro-termos-d.webp
+    srcLight: ./telas/g-erro-termos-l.webp
+    kind: tela
+    group: erros
+    icon: square-check
+    title: { pt: "Termos não marcados", en: "Terms not checked" }
+    text: { pt: "Sem marcar o aceite, o botão para continuar fica desativado.", en: "Until the box is checked, the continue button stays off." }
+    alt: { pt: "Tela Termos não marcados da Foldfy", en: "Foldfy Terms not checked screen" }
+  - src: ./telas/g-erro-cadastro-d.webp
+    srcLight: ./telas/g-erro-cadastro-l.webp
+    kind: tela
+    group: erros
+    icon: user-x
+    title: { pt: "Cadastro com erro", en: "Sign-up error" }
+    text: { pt: "E-mail inválido e senhas diferentes, apontados em cada campo.", en: "Invalid email and mismatched passwords, flagged in each field." }
+    alt: { pt: "Tela Cadastro com erro da Foldfy", en: "Foldfy Sign-up error screen" }
+
+flowShots:
+  - ./img/foldfy-fluxo-dashboard.jpg
+  - ./img/foldfy-fluxo-carteiras.jpg
+  - ./img/foldfy-fluxo-ativos.jpg
+  - ./img/foldfy-fluxo-transacoes.jpg
+  - ./img/foldfy-fluxo-defi.jpg
+  - ./img/foldfy-fluxo-noticias.jpg
+
+deskPrototype: true
+
+improvedIcons: [layout-dashboard, wallet, chart-pie, list-filter, eye-off, newspaper]

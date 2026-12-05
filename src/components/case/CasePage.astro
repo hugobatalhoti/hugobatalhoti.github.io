@@ -1,0 +1,699 @@
+---
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import Pic from '../ui/Pic.astro';
+import SplitText from '../ui/SplitText.astro';
+import ReadingText from '../ui/ReadingText.astro';
+import WorkList from '../ui/WorkList.astro';
+import Rail from './Rail.astro';
+import UserFlow from './UserFlow.astro';
+import Prototype from './Prototype.astro';
+import FoldfyProto from './FoldfyProto.astro';
+import SitePreview from './SitePreview.astro';
+import { ink } from '../../lib/color';
+import FlowSketch from './FlowSketch.astro';
+import Lightbox from '../ui/Lightbox.astro';
+import { WIDTHS } from '../../lib/images';
+import { bento, COLS } from '../../lib/bento';
+import { t, path, type Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
+import type { Case } from '../../lib/cases';
+
+interface Props { c: Case; others: Case[]; lang: Lang }
+const { c, others, lang } = Astro.props;
+const { data, copy, slug } = c;
+const d = t(lang);
+const n = copy.flow.length;
+/**
+ * Tamanho de cada bloco do mosaico. Telas do produto (com "kind") seguem o formato da imagem:
+ * horizontal (≥ 1,6 : 1) vai para o bloco largo lg; mais quadrada, para o md. Fotos usam o que vier no yaml.
+ */
+const autoSize = (g: (typeof data.gallery)[number]) => (g.src.width / g.src.height >= 1.6 ? 'lg' : 'md');
+const shots = data.gallery.map((g) => ({ ...g, size: g.size ?? (g.kind ? autoSize(g) : g.wide ? 'wide' : 'md') }));
+/** fotos e mockups seguem no mosaico antigo; telas do produto (kind) viram o próprio bloco */
+const photos = shots.filter((g) => !g.kind);
+const screens = shots.filter((g) => g.kind && !g.group);
+/** telas de app, agrupadas como no Behance */
+const groups = data.screenGroups.map((gr) => ({ ...gr, items: shots.filter((g) => g.kind && g.group === gr.id) }));
+/** largura de uma tela de celular exportada; avisos mais estreitos que isso flutuam no meio do bloco */
+const PHONE_PX = 1170;
+const phoneFlow = data.kind === 'phone' && !!data.flowShots;
+/** bento das telas: colunas de cada tela e altura das fileiras (regras em src/lib/bento.ts) */
+const ratio = (g: (typeof screens)[number]) => g.src.width / g.src.height;
+const grid = bento(screens.map(ratio));
+const SIZES: Record<string, string> = {
+  lg: '(min-width: 960px) 56rem, 92vw',
+  md: '(min-width: 960px) 28rem, 92vw',
+  sm: '(min-width: 960px) 28rem, 92vw',
+  wide: '(min-width: 960px) 86rem, 92vw',
+};
+/** larguras geradas por tamanho do bloco: até o dobro do espaço, para telas retina */
+const GW: Record<string, readonly number[]> = { lg: WIDTHS.galleryLg, md: WIDTHS.gallery, sm: WIDTHS.gallery, wide: WIDTHS.galleryWide };
+const ty = data.typography;
+const faceCss = [
+  ty.displayFile && `@font-face{font-family:"case-display";src:url("${ty.displayFile}");font-weight:100 900;font-display:swap}`,
+  ty.bodyFile && `@font-face{font-family:"case-body";src:url("${ty.bodyFile}");font-weight:100 900;font-display:swap}`,
+].filter(Boolean).join('');
+const fam = (file: string | undefined, name: string | undefined, slot: string) =>
+  file ? `"case-${slot}", var(--font-display)` : name ? `"${name}", var(--font-display)` : 'var(--font-display)';
+const meta = [
+  { icon: 'calendar', label: d.case.year, value: data.year },
+  { icon: 'monitor-smartphone', label: d.case.platform, value: copy.platform },
+  { icon: 'clock', label: d.case.duration, value: copy.duration },
+  { icon: 'user', label: d.case.role, value: copy.role },
+];
+---
+
+<article class="case" style={`--pc:${data.color};--pt:${data.onColor}`} data-case={slug}>
+  <div class="case-cover" data-case-cover>
+    <div class="cover">
+      <Pic
+        src={data.card.desktop}
+        mobile={data.card.mobile}
+        alt={data.card.alt[lang]}
+        widths={WIDTHS.full}
+        sizes="(max-width: 820px) 180vw, 100vw"
+        position={data.card.position}
+        positionMobile={data.card.positionMobile}
+        priority
+      />
+    </div>
+  </div>
+
+  <header class="case-head container" data-seq>
+    <a class="btn btn-secondary btn-sm" href={`${path(lang, '/')}#work`} data-back data-rv><Icon name="arrow-left" /><span>{d.case.back}</span></a>
+    <SplitText text={data.name} as="h1" />
+    <p class="case-desc" data-rv>{copy.desc}</p>
+    {copy.badge && <p class="case-badge" data-rv><Tag icon="info" text={copy.badge} /></p>}
+    <dl class="meta" data-rv>
+      {
+        meta.map((m) => (
+          <div>
+            <dt><span class="ibox"><Icon name={m.icon} /></span><span class="lbl">{m.label}</span></dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </header>
+
+  {data.contextFirst && (
+  <section class="blk container blk-g" aria-label={d.case.context}>
+    <div class="blk-tag"><Tag icon="book-open" text={d.case.context} as="h2" /></div>
+    <ReadingText text={copy.context} />
+  </section>
+  )}
+
+  <section class:list={['blk', data.contextFirst && 'blk-tight', 'container', 'blk-g']} aria-label={d.case.problem}>
+    <div class="blk-tag"><Tag icon="target" text={d.case.problem} as="h2" /></div>
+    <ReadingText text={copy.problem} />
+  </section>
+
+
+  <Rail icon="sparkles" title={copy.improvedTitle ?? d.case.improved} count={copy.improved.length} label={copy.improvedTitle ?? d.case.improved} fit tight={data.improvedTight}>
+    {
+      copy.improved.map((s, i) => (
+        <li class="icard">
+          <div class="top">
+            <span class="ibox"><Icon name={data.improvedIcons[i] ?? 'check'} /></span>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          </div>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))
+    }
+  </Rail>
+
+  {!data.contextFirst && (
+  <section class="blk blk-tight container blk-g" aria-label={d.case.context}>
+    <div class="blk-tag"><Tag icon="book-open" text={d.case.context} as="h2" /></div>
+    <ReadingText text={copy.context} />
+  </section>
+  )}
+
+  {n > 0 && (
+  <Rail icon="route" title={d.case.flows} count={n} label={d.case.flows}>
+    {
+      copy.flow.map((s, i) => (
+        <li class:list={['icard', 'fcard', phoneFlow && 'fcard-phone']}>
+          {data.flowShots?.[i] ? (
+            <button
+              type="button"
+              class="ui shot"
+              data-lb="flow"
+              aria-label={`${d.case.expand}: ${d.case.step} ${i + 1}, ${s.title}`}
+              style={phoneFlow ? `--sbg:${shots.find((g) => g.kind && g.bg)?.bg ?? 'var(--media-bg)'}` : `aspect-ratio:${data.flowShots[i].width} / ${data.flowShots[i].height}`}
+            >
+              <Pic src={data.flowShots[i]} alt={`${s.title} · ${data.name}`} widths={[640, 960, 1280, 1600]} sizes="(min-width: 640px) 30rem, 84vw" />
+              <span class="zoom" aria-hidden="true"><Icon name="maximize-2" /></span>
+              <template>
+                <Pic src={data.flowShots[i]} alt={`${s.title} · ${data.name}`} widths={WIDTHS.zoom} sizes="100vw" />
+                <div class="lb-meta">
+                  <span class="lb-kicker"><Icon name="route" />{d.case.step} {i + 1}</span>
+                  <h2 class="lb-title">{s.title}</h2>
+                  <p class="lb-text">{s.text}</p>
+                </div>
+              </template>
+            </button>
+          ) : (
+            <div class="ui">
+              <FlowSketch kind={data.kind} index={i} />
+            </div>
+          )}
+          <div class="tx">
+            <span class="n">{d.case.step} {i + 1} {d.case.of} {n}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </Rail>
+  )}
+
+  {data.sitePreview && <SitePreview lang={lang} name={data.name} slug={slug} note={copy.siteNote} />}
+
+  {!data.sitePreview && (
+  <>{/* Telas: bento de fileiras iguais (src/lib/bento.ts) + fotos em bento */}
+  <section class="blk container" aria-labelledby="shotsH">
+    <div class="blk-tag"><Tag icon="layers" text={d.case.visual} as="h2" id="shotsH" /></div>
+    {
+      screens.length > 0 && (
+        <div class="bento-wrap">
+          <div class="screens" style={`--cols:${COLS};--q:${grid.q}`}>
+          {screens.map((g, i) => (
+            <button
+              type="button"
+              class="screen"
+              style={`--span:${grid.spans[i]};--r:${ratio(g).toFixed(4)};--sbg:${g.bg ?? 'var(--bg-elev)'}`}
+              data-rv
+              data-lb="shots"
+              aria-label={`${d.case.expand}: ${d.case.kinds[g.kind!]}, ${g.title?.[lang] ?? g.alt[lang]}`}
+            >
+              <Pic
+                src={g.src}
+                alt={g.alt[lang]}
+                widths={WIDTHS.galleryLg}
+                sizes={`(min-width: 768px) calc(min(86rem, 92vw) * ${(grid.spans[i] / COLS).toFixed(3)}), 92vw`}
+              />
+              <span class="cap" aria-hidden="true">
+                {g.icon && <Icon name={g.icon} />}
+                <b>{d.case.kinds[g.kind!]}</b>
+                {g.title && <span>{g.title[lang]}</span>}
+              </span>
+              <template>
+                <Pic src={g.src} alt={g.alt[lang]} widths={WIDTHS.zoom} sizes="100vw" />
+                <div class="lb-meta">
+                  <span class="lb-kicker">
+                    {g.icon && <Icon name={g.icon} />}
+                    {d.case.kinds[g.kind!]}
+                  </span>
+                  {g.title && <h2 class="lb-title">{g.title[lang]}</h2>}
+                  {g.text && <p class="lb-text">{g.text[lang]}</p>}
+                </div>
+              </template>
+            </button>
+          ))}
+          </div>
+        </div>
+      )
+    }
+    {data.screenTabs && (
+      <div data-tabs>
+        <div class="chips tabs" role="tablist" aria-labelledby="shotsH">
+          {groups.map((gr, i) => (
+            <button class="chip" type="button" role="tab" id={`tab-${gr.id}`} aria-controls={`panel-${gr.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+              {gr.icon && <Icon name={gr.icon} />}{gr.title[lang]}
+            </button>
+          ))}
+        </div>
+        {groups.map((gr) => (
+          <div class="sgroup" role="tabpanel" id={`panel-${gr.id}`} aria-labelledby={`tab-${gr.id}`} tabindex="-1">
+            <div class="sgroup-tx">
+              <h3>{gr.title[lang]}</h3>
+              <p>{gr.text[lang]}</p>
+            </div>
+            <div class:list={['desks', gr.items.length > 1 && 'desks-2', gr.mobile && 'desks-m']}>
+              {gr.items.map((g) => (
+                <button
+                  type="button"
+                  class="screen desk"
+                  style={`--r:${ratio(g).toFixed(4)};--sbg:${g.bg ?? 'var(--bg-elev)'}`}
+                  data-lb={`shots-${gr.id}`}
+                  aria-label={`${d.case.expand}: ${d.case.kinds[g.kind!]}, ${g.title?.[lang] ?? g.alt[lang]}`}
+                >
+                  <Pic src={g.src} alt={g.alt[lang]} widths={gr.mobile ? [320, 480, 640, 800] : WIDTHS.galleryLg} sizes={gr.mobile ? '(min-width: 960px) 20rem, 46vw' : gr.items.length > 1 ? '(min-width: 960px) 30rem, 92vw' : '(min-width: 960px) 60rem, 92vw'} />
+                  <span class="zoom" aria-hidden="true"><Icon name="maximize-2" /></span>
+                  <template>
+                    <Pic src={g.src} alt={g.alt[lang]} widths={WIDTHS.zoom} sizes="100vw" />
+                    <div class="lb-meta">
+                      <span class="lb-kicker">
+                        {g.icon && <Icon name={g.icon} />}
+                        {gr.title[lang]}
+                      </span>
+                      {g.title && <h2 class="lb-title">{g.title[lang]}</h2>}
+                      {g.text && <p class="lb-text">{g.text[lang]}</p>}
+                    </div>
+                  </template>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+    {
+      !data.screenTabs && groups.map((gr) => (
+        <div class="sgroup">
+          <div class="sgroup-tx">
+            <h3>{gr.title[lang]}</h3>
+            <p>{gr.text[lang]}</p>
+          </div>
+          <div class:list={[gr.scroll && 'swipe']} data-swipe={gr.scroll ? '' : undefined}>
+          {gr.scroll && (
+            <div class="swipe-hd">
+              <span class="swipe-nav">
+                <button class="ibtn" type="button" data-swipe-step="-1" aria-label={d.case.dragPrev}><Icon name="arrow-left" /></button>
+                <button class="ibtn" type="button" data-swipe-step="1" aria-label={d.case.dragNext}><Icon name="arrow-right" /></button>
+              </span>
+            </div>
+          )}
+          <div class:list={[gr.scroll && 'swipe-view']}>
+          <div class:list={['phones', data.kind === 'desk' && 'dsks']} data-swipe-track={gr.scroll ? '' : undefined} data-swipe-page={gr.scroll && data.kind === 'desk' ? '' : undefined}>
+            {data.kind === 'desk' && gr.items.map((g, i) => (
+              <button
+                type="button"
+                class:list={['screen', 'dsk', g.kind === 'modal' && 'dsk-modal']}
+                style={gr.scroll ? `grid-column:${Math.floor(i / 4) * 2 + (i % 2) + 1};grid-row:${Math.floor((i % 4) / 2) + 1}` : undefined}
+                data-rv
+                data-lb={`shots-${gr.id}`}
+                aria-label={`${d.case.expand}: ${d.case.kinds[g.kind!]}, ${g.title?.[lang] ?? g.alt[lang]}`}
+              >
+                <Pic src={g.src} class={g.srcLight && 'th-d'} alt={g.alt[lang]} widths={WIDTHS.galleryLg} sizes="(min-width: 960px) 30rem, 84vw" />
+                {g.srcLight && <Pic src={g.srcLight} class="th-l" alt={g.alt[lang]} widths={WIDTHS.galleryLg} sizes="(min-width: 960px) 30rem, 84vw" />}
+                {g.hover && (
+                  <span class="hov" aria-hidden="true">
+                    <Pic src={g.hover} class={g.hoverLight && 'th-d'} alt="" widths={WIDTHS.galleryLg} sizes="(min-width: 960px) 30rem, 84vw" />
+                    {g.hoverLight && <Pic src={g.hoverLight} class="th-l" alt="" widths={WIDTHS.galleryLg} sizes="(min-width: 960px) 30rem, 84vw" />}
+                  </span>
+                )}
+                <span class="zoom" aria-hidden="true"><Icon name="maximize-2" /></span>
+                <template>
+                  <Pic src={g.src} class={g.srcLight && 'th-d'} alt={g.alt[lang]} widths={WIDTHS.zoom} sizes="100vw" />
+                  {g.srcLight && <Pic src={g.srcLight} class="th-l" alt={g.alt[lang]} widths={WIDTHS.zoom} sizes="100vw" />}
+                  <div class="lb-meta">
+                    <span class="lb-kicker">
+                      {g.icon && <Icon name={g.icon} />}
+                      {gr.title[lang]}
+                    </span>
+                    {g.title && <h2 class="lb-title">{g.title[lang]}</h2>}
+                    {g.text && <p class="lb-text">{g.text[lang]}</p>}
+                  </div>
+                </template>
+              </button>
+            ))}
+            {data.kind !== 'desk' && gr.items.map((g) => (
+              <button
+                type="button"
+                class:list={['screen', 'phone', g.kind === 'modal' && 'sheet', g.src.width < PHONE_PX && 'float']}
+                style={`--sbg:${g.bg ?? 'var(--bg-elev)'};--fw:${(g.src.width / PHONE_PX).toFixed(3)}`}
+                data-rv
+                data-lb="shots"
+                aria-label={`${d.case.expand}: ${d.case.kinds[g.kind!]}, ${g.title?.[lang] ?? g.alt[lang]}`}
+              >
+                <Pic src={g.src} alt={g.alt[lang]} widths={[320, 480, 640, 800]} sizes="(min-width: 960px) 16rem, 46vw" />
+                <span class="zoom" aria-hidden="true"><Icon name="maximize-2" /></span>
+                <template>
+                  <Pic src={g.src} alt={g.alt[lang]} widths={WIDTHS.zoom} sizes="100vw" />
+                  <div class="lb-meta">
+                    <span class="lb-kicker">
+                      {g.icon && <Icon name={g.icon} />}
+                      {gr.title[lang]}
+                    </span>
+                    {g.title && <h2 class="lb-title">{g.title[lang]}</h2>}
+                    {g.text && <p class="lb-text">{g.text[lang]}</p>}
+                  </div>
+                </template>
+              </button>
+            ))}
+          </div>
+          </div>
+          </div>
+        </div>
+      ))
+    }
+    {
+      groups.length === 0 && photos.length > 0 && (
+        <div class="bento">
+          {photos.map((g) => (
+            <figure class:list={['tile', g.size]} data-rv>
+              <Pic src={g.src} alt={g.alt[lang]} widths={GW[g.size]} sizes={SIZES[g.size]} position={g.position} />
+            </figure>
+          ))}
+        </div>
+      )
+    }
+  </section>
+  </>)}
+
+  {data.prototype && <Prototype lang={lang} name={data.name} />}
+  {data.deskPrototype && <FoldfyProto lang={lang} name={data.name} color={data.color} />}
+
+  {
+    (data.sitePreview || groups.length > 0) && photos.length > 0 && (
+      <section class="blk container" aria-labelledby="appsH">
+        <div class="blk-tag"><Tag icon="image" text={d.case.apps} as="h2" id="appsH" /></div>
+        <div class="bento">
+          {photos.map((g) => (
+            <figure class:list={['tile', g.size]} data-rv>
+              <Pic src={g.src} alt={g.alt[lang]} widths={GW[g.size]} sizes={SIZES[g.size]} position={g.position} />
+            </figure>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    copy.userFlow && (
+      <section class="blk container" aria-labelledby="flowH">
+        <div class="blk-tag"><Tag icon="git-fork" text={d.case.userFlow} as="h2" id="flowH" /></div>
+        <UserFlow text={copy.userFlow} lang={lang} />
+      </section>
+    )
+  }
+
+  <!-- Marca: logo, cores e tipografia num bloco só (sem cores no case.yaml, não aparece) -->
+  {data.colors.length > 0 && (
+  <section class="blk container" aria-labelledby="brandH">
+    {faceCss && <style is:inline set:html={faceCss} />}
+    <div class="blk-tag"><Tag icon="swatch-book" text={d.case.brand} as="h2" id="brandH" /></div>
+    <div class="brand">
+      {
+        data.logo && (
+          <div class:list={['b-logo', data.logoFill && 'b-logo-fill']} style={`--lb:${data.logoBg ?? data.colors[0]?.hex ?? 'var(--media-bg)'}`} data-rv>
+            <Pic src={data.logo} alt={`${data.name} · logo`} widths={[480, 960, 1600]} sizes="(min-width: 960px) 28rem, 92vw" />
+          </div>
+        )
+      }
+      <ul class="b-colors" data-rv>
+        {
+          data.colors.map((col) => (
+            <li>
+              <button class="sw" type="button" data-hex={col.hex} style={`--c:${col.hex};--ink:${ink(col.hex)}`} aria-label={`${d.case.copyHex}: ${col.name} ${col.hex}`}>
+                <span class="sw-n">{col.name}</span>
+                <small>{col.hex}</small>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="b-type" data-rv>
+        <div style={`font-family:${fam(ty.displayFile, ty.display, 'display')}`}>
+          {ty.displayMark ? <span class="mark" style={`--mark:url(${ty.displayMark})`} aria-hidden="true" /> : <span class="aa">Aa</span>}
+          <span class="tn">{ty.display ?? d.case.tbd}</span>
+          <small>{d.case.display}</small>
+        </div>
+        <div style={`font-family:${fam(ty.bodyFile, ty.body, 'body')}`}>
+          {ty.bodyMark ? <span class="mark" style={`--mark:url(${ty.bodyMark})`} aria-hidden="true" /> : <span class="aa">Aa</span>}
+          <span class="tn">{ty.body ?? d.case.tbd}</span>
+          <small>{d.case.body}</small>
+        </div>
+      </div>
+    </div>
+  </section>
+  )}
+
+  <section class="more container" aria-labelledby="moreH">
+    <SplitText text={d.case.more} id="moreH" class="display more-h" />
+    <WorkList cases={others} lang={lang} size="sm" />
+  </section>
+
+  <div class="container case-cta">
+    <p>{d.case.cta}</p>
+    <a class="btn btn-primary btn-lg" href={SITE.whatsapp} target="_blank" rel="noopener">
+      <Icon name="whatsapp" /><span>{d.case.talk}</span><span class="sr-only">{d.a11y.newTab}</span>
+    </a>
+  </div>
+  <Lightbox lang={lang} />
+</article>
+
+<style>
+  /* capa de ponta a ponta */
+  /* capa de ponta a ponta, encostada no topo da página (o header flutua por cima) */
+  .case-cover { position: relative; height: var(--cover-h); background: var(--media-bg); overflow: hidden; }
+  .cover { position: absolute; inset: 0; overflow: hidden; }
+  .cover :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Blauer Nue só nos títulos: textos, números e descrições do case em Inter */
+  .case { font-family: var(--font-sub); }
+  .case :global(.read) { font-family: var(--font-sub); }
+  .case-head { padding: var(--s-6) 0 var(--s-5); }
+  .case-head :global(h1) { margin-top: var(--s-5); font-size: var(--fs-3xl); }
+  .case-badge { margin-top: var(--s-4); }
+  .case-desc { margin-top: var(--s-3); font: var(--fw-regular) var(--fs-lg) / var(--lh-body) var(--font-sub); color: var(--text-muted); max-width: var(--measure-wide); text-wrap: pretty; }
+  .meta {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-5);
+    margin: var(--s-6) 0 0; padding-top: var(--s-5); border-top: var(--border-w) solid var(--border);
+  }
+  /* ícone na altura das duas linhas (rótulo + valor), centralizado com elas */
+  .meta > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); row-gap: var(--s-1); align-items: center; }
+  dt { display: contents; }
+  .meta .ibox { width: var(--ibox-md); height: var(--ibox-md); grid-row: 1 / 3; }
+  .meta .ibox :global(.i) { width: var(--icon-sm); height: var(--icon-sm); }
+  .lbl { grid-column: 2; align-self: end; font: var(--fw-regular) var(--fs-xs) / var(--lh-snug) var(--font-sub); color: var(--text-subtle); }
+  dd { grid-column: 2; align-self: start; margin: 0; font-size: var(--fs-sm); line-height: var(--lh-card); }
+
+  .blk, .blk-tight { padding-top: var(--case-gap); }
+  .blk-tag { margin-bottom: var(--s-5); }
+
+  /* cards dos trilhos */
+  .icard {
+    flex: 0 0 auto; width: var(--icard-w); min-height: var(--icard-min-h);
+    display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-5);
+    border: var(--border-w) solid var(--border); border-radius: var(--r-lg); background: var(--bg-elev);
+    transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-slow) var(--ease-out), filter var(--dur-reveal) var(--ease-out);
+  }
+  .icard:global(.off) { opacity: var(--off-opacity); transform: translateX(var(--rail-off-x)); filter: blur(var(--blur-sm)); }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  /* ícones neutros: a cor da marca já aparece nas imagens */
+  .icard .ibox { width: var(--ibox-lg); height: var(--ibox-lg); border-radius: var(--r-md); color: var(--text); }
+  .icard .ibox :global(.i) { width: var(--icon-md); height: var(--icon-md); }
+  .n { font: var(--fw-medium) var(--fs-xs) / 1 var(--font-sub); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+  .icard h3 { margin-top: auto; font: var(--fw-semibold) var(--fs-xl) / var(--lh-heading) var(--font-sub); letter-spacing: var(--tracking-ui); }
+  .icard p { color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-small); }
+  .fcard { width: var(--fcard-w); padding: 0; gap: 0; overflow: hidden; }
+  .fcard .ui { background: var(--bg-elev-2); aspect-ratio: 4 / 3; display: grid; place-items: center; border-bottom: var(--border-w) solid var(--border); }
+  /* texto do card: etapa separada do título; título e descrição juntos.
+     A descrição sempre ocupa 2 linhas, para todos os cards terem a mesma altura */
+  .fcard .tx { padding: var(--s-4) var(--s-3) var(--s-3); display: flex; flex-direction: column; flex: 1; }
+  .fcard .n { margin-bottom: var(--s-4); }
+  .fcard h3 { margin-top: 0; }
+  .fcard h3 + p { margin-top: var(--s-2); min-height: 2lh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  /* com tela real: card mais largo, na proporção exata da tela (vem do arquivo), sem corte */
+  .fcard:has(.shot) { width: var(--fcard-shot-w); }
+  /* imagem numa moldura interna: borda dupla, cantos concêntricos (raio do card − respiro) */
+  .fcard:has(.shot) { padding: var(--s-2); min-height: 0; }
+  .fcard .shot { display: block; position: relative; width: 100%; padding: 0; overflow: hidden; cursor: zoom-in; border: var(--border-w) solid var(--border); border-radius: calc(var(--r-lg) - var(--s-2) - var(--border-w)); }
+  .fcard .shot :global(img) { width: 100%; height: 100%; object-fit: contain; transition: transform var(--dur-zoom) var(--ease-out); }
+  .fcard .shot:hover :global(img) { transform: scale(var(--scale-hover)); }
+
+  /* tela de celular: mesma estrutura. O card tem largura fixa (descrição em até 2 linhas) e o print fica
+     inteiro no meio, limitado pela altura da janela; o fundo é o da própria tela, sem moldura aparente */
+  .fcard.fcard-phone { width: var(--fcard-phone-w); }
+  .fcard-phone h3 { font-size: var(--fs-lg); }
+  .fcard.fcard-phone .shot { aspect-ratio: auto; height: var(--fcard-phone-h); background: var(--sbg); text-align: center; }
+  .fcard.fcard-phone .shot :global(img) { width: auto; height: var(--fcard-phone-h); margin-inline: auto; }
+
+  /* ícone de ampliar, no canto da tela */
+  .zoom {
+    position: absolute; top: var(--s-3); right: var(--s-3);
+    width: var(--ibox-sm); height: var(--ibox-sm); border-radius: var(--r-pill);
+    display: grid; place-items: center;
+    color: var(--on-media); background: var(--media-glass-strong); border: var(--border-w) solid var(--on-media-border);
+    -webkit-backdrop-filter: blur(var(--blur-pill)); backdrop-filter: blur(var(--blur-pill));
+    opacity: 0; transform: translateY(var(--rise-sm));
+    transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+  }
+  .zoom :global(.i) { width: var(--icon-sm); height: var(--icon-sm); }
+  .shot:hover .zoom, .shot:focus-visible .zoom, .screen:hover .zoom, .screen:focus-visible .zoom { opacity: 1; transform: none; }
+
+  /* telas em bento */
+  .bento { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+  .tile { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-elev); border: var(--border-w) solid var(--border); aspect-ratio: 16 / 10; }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  /* telas do produto: bento de fileiras iguais (conta em src/lib/bento.ts).
+     - mesmo espaço (--s-3) na horizontal e na vertical
+     - altura da fileira = --q × largura de uma coluna, então todas as fileiras têm a mesma altura
+     - cada bloco: 1 borda de --border-w e raio --r-md, iguais para todos; a tela fica inteira (contain)
+       e a sobra é pintada com a cor do próprio modal (--sbg), sem moldura aparente */
+  .bento-wrap { container-type: inline-size; }
+  .screens {
+    --col: calc((100cqw - (var(--cols) - 1) * var(--s-3)) / var(--cols));
+    display: grid; gap: var(--s-3);
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: calc(var(--col) * var(--q));
+  }
+  .screen {
+    position: relative; grid-column: span var(--span); min-width: 0;
+    padding: 0; color: inherit; text-align: left;
+    background: var(--sbg); border: var(--border-w) solid var(--border); border-radius: var(--r-md);
+    overflow: hidden; cursor: zoom-in;
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+  .screen :global(picture) { display: contents; }
+  .screen :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .screen:hover { transform: translateY(calc(-1 * var(--s-1))); }
+  /* segundo estado da tela (hover de um botão), alternando com a imagem principal */
+  .hov { position: absolute; inset: 0; opacity: 0; pointer-events: none; animation: hov-loop var(--dur-hov-loop) var(--ease-in-out) infinite; }
+  @keyframes hov-loop { 0%, 35% { opacity: 0; } 45%, 85% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hov { animation: none; } }
+  /* telas de site separadas por chips: cada uma inteira, no formato dela */
+  .tabs { margin-bottom: var(--s-5); }
+  .desks { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .desks-m { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .screen.desk { grid-column: auto; aspect-ratio: var(--r); }
+  /* celular: uma tela por linha, no formato dela */
+  @media (max-width: 640px) {
+    .screens { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+    .screen { grid-column: auto; aspect-ratio: var(--r); }
+  }
+
+  /* telas de app por grupo: título à esquerda, telas à direita */
+  .sgroup { display: grid; gap: var(--s-5); padding: var(--s-7) 0; border-top: var(--border-w) solid var(--border); }
+  .sgroup-tx h3 { font: var(--fw-semibold) var(--fs-xl) / var(--lh-heading) var(--font-display); font-stretch: var(--stretch-ui); letter-spacing: var(--tracking-ui); }
+  .sgroup-tx p { margin-top: var(--s-2); color: var(--text-muted); font: var(--fw-regular) var(--fs-sm) / var(--lh-body) var(--font-sub); text-wrap: pretty; max-width: var(--measure-narrow); }
+  .phones { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .screen.phone { grid-column: auto; aspect-ratio: 390 / 844; }
+  /* painéis (mais baixos que a tela) sobem do pé do bloco, com fundo escuro atrás, como no app */
+  .screen.sheet { background: var(--media-bg); }
+  .screen.sheet :global(img) { position: absolute; inset: auto 0 0; height: auto; border-radius: var(--r-md) var(--r-md) 0 0; border-top: var(--border-w) solid var(--on-media-border); }
+
+  /* avisos menores que a tela (sucesso, redes, moedas): no meio do bloco, na escala do app */
+  .screen.sheet.float :global(img) { inset: 50% auto auto 50%; width: calc(var(--fw) * 100%); translate: -50% -50%; border: 0; border-radius: var(--r-md); }
+
+  /* grupo com rolagem lateral livre: não prende a página. No computador cabem 4 telas inteiras,
+     do tamanho das outras grades; as demais entram ao arrastar ou pelas setas */
+  .swipe { min-width: 0; }
+  .swipe-hd { display: flex; justify-content: flex-end; margin-bottom: var(--s-4); }
+  .swipe-nav { display: inline-flex; gap: var(--s-2); }
+  .swipe-view { position: relative; margin-inline: calc((100vw - var(--container)) / -2); }
+  .swipe .phones {
+    --edge: calc((100vw - var(--container)) / 2);
+    display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: var(--s-1) var(--edge);
+  }
+  .swipe .phones::-webkit-scrollbar { display: none; }
+  .swipe .phone { flex: 0 0 auto; width: var(--swipe-w); }
+  /* telas de sistema (desktop): blocos no formato da tela do app; modais no meio, com respiro */
+  .screen.dsk { grid-column: auto; aspect-ratio: 1977 / 990; background: var(--bg-elev); }
+  .swipe .dsk { flex: 0 0 auto; width: var(--swipe-w-desk); }
+  .dsk-modal :global(img) { padding: 7%; filter: drop-shadow(0 var(--s-1) var(--s-3) var(--shade-screen)); }
+  /* telas de sistema sempre em 2 colunas: até 4 telas, grade fixa; 5 ou mais, fileira que mostra 2 x 2 por vez
+     (nunca uma terceira linha) e anda uma página inteira nas setas */
+  .phones.dsks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .swipe .phones.dsks { display: grid; grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: calc((var(--container) - var(--s-3)) / 2); }
+  .swipe .dsks .dsk { width: auto; } /* posição de cada tela vem do HTML: em cada página, 1 2 em cima e 3 4 embaixo */
+  @media not (min-width: 960px) {
+    .swipe .phones.dsks { scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); }
+    .swipe .dsks .dsk { scroll-snap-align: start; }
+  }
+  .swipe .phones :global(img) { -webkit-user-drag: none; user-select: none; }
+  @media (hover: hover) and (pointer: fine) { .swipe .phones { cursor: grab; } }
+  .swipe .phones:global(.drag), .swipe .phones:global(.drag) .phone { cursor: grabbing; }
+
+  /* etiqueta: ícone + tipo + nome */
+  .cap {
+    position: absolute; left: var(--s-3); bottom: var(--s-3); max-width: calc(100% - 2 * var(--s-3));
+    /* mesma forma da pílula (ui.css) */
+    display: inline-flex; align-items: center; gap: var(--pill-gap);
+    height: var(--pill-h); padding: 0 var(--pill-pad) 0 var(--pill-pad-icon); border-radius: var(--r-pill);
+    font: var(--fw-regular) var(--fs-xs) / 1 var(--font-text);
+    color: var(--on-media-muted); background: var(--media-glass-strong); border: var(--border-w) solid var(--on-media-border);
+    -webkit-backdrop-filter: blur(var(--blur-pill)); backdrop-filter: blur(var(--blur-pill));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+  }
+  .cap :global(.i) { flex: none; width: var(--icon-xs); height: var(--icon-xs); color: var(--on-media); }
+  .cap b { font-weight: var(--fw-medium); color: var(--on-media); }
+  @media (hover: hover) {
+    .screen .cap { opacity: 0; transform: translateY(var(--rise-sm)); }
+    .screen:hover .cap, .screen:focus-visible .cap { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fcard .shot :global(img), .screen { transition: none; transform: none !important; }
+  }
+
+  /* marca */
+  .brand { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+  .b-logo, .b-colors, .b-type { border-radius: var(--r-lg); border: var(--border-w) solid var(--border); overflow: hidden; }
+  .b-logo { background: var(--lb); display: grid; place-items: center; padding: var(--s-7) var(--s-6); min-height: var(--brand-logo-min-h); }
+  .b-logo-fill { position: relative; padding: 0; }
+  .b-logo-fill :global(picture) { display: contents; }
+  .b-logo.b-logo-fill :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .b-logo :global(img) { width: var(--brand-logo-w); height: auto; }
+  .b-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b-colors li { display: grid; }
+  .sw {
+    display: grid; align-content: end; justify-items: start; gap: var(--s-1); min-height: var(--swatch-h); padding: var(--s-4);
+    background: var(--c); text-align: left;
+    transition: filter var(--dur-hover) var(--ease-out);
+  }
+  .sw:hover { filter: brightness(1.08); }
+  .sw-n, .sw small { color: var(--ink); }
+  .sw small { opacity: var(--soft-opacity); }
+  .sw-n { font: var(--fw-medium) var(--fs-sm) / var(--lh-snug) var(--font-sub); }
+  .sw small { font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+  .b-type { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--bg-elev); }
+  .b-type > div { display: grid; align-content: space-between; gap: var(--s-4); padding: var(--s-5); min-height: var(--swatch-h); }
+  .b-type > div + div { border-left: var(--border-w) solid var(--border); }
+  .aa { font-size: var(--fs-specimen); line-height: var(--lh-none); letter-spacing: var(--tracking-specimen); }
+  .mark { display: block; width: 100%; height: var(--mark-h); background: var(--text); -webkit-mask: var(--mark) 0 50% / contain no-repeat; mask: var(--mark) 0 50% / contain no-repeat; }
+  .tn { font-size: var(--fs-lg); }
+  .b-type small { font: var(--fw-regular) var(--fs-xs) / 1 var(--font-sub); color: var(--text-subtle); }
+
+  /* separa o case dos outros projetos */
+  .more { margin-top: var(--case-gap); padding: var(--case-gap) 0 var(--s-6); border-top: var(--border-w) solid var(--border); }
+  .more :global(.more-h) { font-size: var(--fs-2xl); margin-bottom: var(--s-4); }
+  .case-cta {
+    display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4);
+    padding: var(--s-6) 0; border-top: var(--border-w) solid var(--border); margin-bottom: var(--s-7);
+  }
+  .case-cta p { font: var(--fw-semibold) var(--fs-xl) / var(--lh-heading) var(--font-display); font-stretch: var(--stretch-display); }
+
+  @media (min-width: 640px) {
+    .meta { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .b-colors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .case-cta { flex-direction: row; justify-content: space-between; align-items: center; }
+  }
+  @media (min-width: 960px) {
+    .case-cover { height: var(--cover-h-lg); }
+    .blk-g { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); gap: var(--s-8); }
+    .blk-g .blk-tag { position: sticky; top: calc(var(--header-h) + var(--s-5)); align-self: start; justify-self: start; }
+    .sgroup { grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); gap: var(--s-8); }
+    .sgroup-tx { position: sticky; top: calc(var(--header-h) + var(--s-5)); align-self: start; }
+    /* exatamente 4 telas inteiras, na largura do grid */
+    .swipe { container-type: inline-size; }
+    .swipe-view { margin-inline: 0; }
+    .swipe .phones { padding-inline: 0; }
+    .swipe .phone { width: calc((100cqw - 3 * var(--s-3)) / 4); }
+    .swipe .dsk { width: calc((100cqw - var(--s-3)) / 2); }
+    .swipe .phones.dsks { grid-auto-columns: calc((100cqw - var(--s-3)) / 2); }
+    .phones { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: var(--bento-row); grid-auto-flow: dense; }
+    .desks-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .desks-m { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile { aspect-ratio: auto; }
+    .tile.lg { grid-column: span 4; grid-row: span 2; }
+    .tile.md { grid-column: span 2; grid-row: span 2; }
+    .tile.sm { grid-column: span 2; }
+    .tile.wide { grid-column: 1 / -1; grid-row: span 2; }
+    .brand { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .b-logo { grid-column: span 2; grid-row: span 2; }
+    .b-colors { grid-column: span 4; }
+    .b-type { grid-column: span 4; }
+    .brand:not(:has(.b-logo)) :is(.b-colors, .b-type) { grid-column: 1 / -1; }
+  }
+</style>

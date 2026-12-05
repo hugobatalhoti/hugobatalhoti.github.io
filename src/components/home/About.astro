@@ -1,0 +1,58 @@
+---
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import Pic from '../ui/Pic.astro';
+import AvailCard from '../ui/AvailCard.astro';
+import SplitText from '../ui/SplitText.astro';
+import aboutImg from '../../assets/hugo-sobre.jpg';
+import { WIDTHS } from '../../lib/images';
+import { t, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="sec" id="about" aria-labelledby="aboutH" data-follow>
+  <AvailCard lang={lang} />
+  <div class="container about-grid">
+    <figure class="about-photo" data-rv>
+      <Pic src={aboutImg} alt={d.about.photoAlt} widths={WIDTHS.portrait} sizes="(min-width: 960px) 36rem, 92vw" position="50% 25%" />
+      <figcaption class="pill"><Icon name="map-pin" /><span>{d.about.loc}</span></figcaption>
+    </figure>
+    <div class="about-txt">
+      <div class="sec-head" data-seq>
+        <div data-rv><Tag icon="user" text={d.about.tag} /></div>
+        <SplitText text={d.about.h} id="aboutH" />
+        {d.about.p.map((p) => <p data-rv>{p}</p>)}
+      </div>
+      <ul class="facts" data-seq>
+        {d.about.facts.map((f) => <li data-rv><Icon name={f.icon} /><span>{f.text}</span></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-grid { display: grid; gap: var(--s-7); }
+  .about-photo { position: relative; border-radius: var(--r-xl); overflow: hidden; aspect-ratio: 4 / 4.4; background: var(--bg-elev); }
+  .about-photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .about-photo .pill { position: absolute; left: var(--s-4); bottom: var(--s-4); }
+
+  /* fatos discretos: só as linhas entre os itens */
+  .facts { max-width: var(--measure-wide); }
+  .facts li {
+    display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0;
+    font-size: var(--fs-sm); color: var(--text-muted);
+  }
+  .facts li + li { border-top: var(--border-w) solid var(--border); }
+  .facts :global(.i) { width: var(--icon-sm); height: var(--icon-sm); color: var(--text-subtle); flex: none; }
+
+  @media (min-width: 960px) {
+    /* a coluna de texto acompanha a altura da foto: título no topo, fatos alinhados à base da foto */
+    .about-grid { grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: var(--s-8); }
+    .about-photo { aspect-ratio: 4 / 5; align-self: start; }
+    .about-txt { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); }
+    .about-txt .sec-head { margin-bottom: 0; }
+  }
+</style>

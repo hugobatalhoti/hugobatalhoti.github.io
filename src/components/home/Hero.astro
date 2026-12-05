@@ -1,0 +1,120 @@
+---
+/**
+ * Hero no formato do site no Framer: a foto ocupa a tela inteira, o nome em lettering
+ * (Blauer Nue SemiBold) fica embaixo e, com o mouse, um card de vidro segue o cursor
+ * com "Olá!". Logo abaixo do nome, "Ver projetos ↓" com a seta caindo em loop.
+ * No toque, o card fica parado acima do nome.
+ */
+import Icon from '../ui/Icon.astro';
+import Pic from '../ui/Pic.astro';
+import { WORD_BOLD_LETTERS, WORD_BOLD_BOX } from '../layout/brand';
+import wide from '../../assets/hugo-hero-wide.jpg';
+import tall from '../../assets/hugo-hero-tall.jpg';
+import { WIDTHS } from '../../lib/images';
+import { t, path, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="hero" id="top" data-hero data-follow data-follow-hide-links>
+  <div class="photo">
+    <Pic
+      src={wide}
+      mobile={tall}
+      alt={d.hero.photoAlt}
+      widths={WIDTHS.full}
+      sizes="100vw"
+      position="50% 35%"
+      positionMobile="50% 0%"
+      priority
+    />
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <div class="hello" data-hello data-follow-card>
+    <div class="hello-in glass-card">
+      <p class="hello-t hello-t-lg">{d.hero.hi}</p>
+      <p class="hello-d hello-d-wide" set:html={d.hero.role} />
+    </div>
+  </div>
+
+  <div class="bottom">
+    <h1 class="name">
+      <span class="sr-only">Hugo Batalhoti · UI/UX Designer</span>
+      <svg viewBox={WORD_BOLD_BOX} aria-hidden="true">{WORD_BOLD_LETTERS.map((d, l) => <path d={d} fill="currentColor" style={`--l:${l}`} />)}</svg>
+    </h1>
+    <a class="more" href={`${path(lang, '/')}#work`}>
+      <span>{d.hero.more}</span><span class="arrow" aria-hidden="true"><Icon name="arrow-down" /></span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --intro: 0s;
+    position: relative; height: 100svh; min-height: var(--hero-min-h); overflow: clip;
+    display: flex; flex-direction: column; justify-content: flex-end; color: var(--on-media);
+    background: var(--media-bg);
+  }
+  :global(html.has-intro) .hero { --intro: var(--dur-intro); }
+  .photo { position: absolute; inset: 0; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .photo {
+      inset: calc(var(--parallax) * -1);
+      transform: translate3d(calc(var(--px, 0) * var(--parallax) * -1), calc(var(--py, 0) * var(--parallax) * -1), 0);
+      transition: transform var(--dur-parallax) var(--ease-out);
+    }
+  }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* leitura do nome sobre a foto: escurece só a base */
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, var(--scrim-strong), transparent 45%); pointer-events: none; }
+
+  /* nome de ponta a ponta da tela (fora do grid) */
+  /* "Ver projetos" logo abaixo do nome: 20px da base das letras e 32px até o fim da hero */
+  .bottom { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--hero-more-gap); padding: 0 var(--s-2) var(--hero-more-pb); }
+  .name { align-self: stretch; }
+  /* nome: Blauer Nue SemiBold em curvas (brand.ts), de ponta a ponta */
+  /* overflow escondido: as letras sobem de baixo, de dentro do próprio nome */
+  .name svg { display: block; width: 100%; height: auto; overflow: hidden; }
+  .more {
+    display: inline-flex; align-items: center; gap: var(--s-2);
+    font: var(--fw-medium) var(--fs-md) / var(--lh-none) var(--font-sub); color: var(--on-media); white-space: nowrap;
+  }
+  /* seta: entra por cima, para, desce e some (loop de 3s) dentro de uma janela 16 × 16 */
+  .arrow { display: inline-flex; width: var(--icon-sm); height: var(--icon-sm); overflow: hidden; }
+  .arrow :global(.i) { width: var(--icon-sm); height: var(--icon-sm); animation: arrow-drop var(--dur-drop) var(--ease-in-out) infinite; }
+  @keyframes arrow-drop {
+    0%   { transform: translateY(-120%); opacity: 0; }
+    25%  { transform: translateY(0);     opacity: 1; }
+    65%  { transform: translateY(0);     opacity: 1; }
+    90%  { transform: translateY(120%);  opacity: 0; }
+    100% { transform: translateY(120%);  opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .arrow :global(.i) { animation: none; } }
+
+  /* card "Olá!": visual e movimento em ui.css (cards que seguem o cursor).
+     No toque ele fica parado acima do nome. */
+  @media (hover: none), (pointer: coarse) {
+    .hello { display: block; left: var(--gutter); top: auto; bottom: calc(var(--hero-more-pb) + var(--fs-md) + var(--hero-more-gap) + (100vw - 2 * var(--s-2)) * .083 + var(--s-5)); translate: none; }
+    .hello :global(.hello-in) { opacity: 1; transform: none; }
+    /* só no celular o card pode ficar mais estreito que 450px, para caber na tela */
+    .hello :global(.hello-in) { width: min(var(--hello-w), calc(100vw - 2 * var(--gutter))); height: auto; min-height: var(--hello-h); }
+  }
+
+  /* entrada (CSS, não espera o JS) */
+  /* nome letra a letra, no mesmo ritmo do traço do símbolo na abertura */
+  .name path {
+    transform-box: fill-box;
+    animation: letter-up var(--dur-reveal) var(--ease-out) calc(var(--intro) + var(--stagger) * 2 + var(--l) * var(--stagger-letter)) both;
+  }
+  @keyframes letter-up { from { transform: translateY(110%); } }
+  .more { animation: fade var(--dur-fill) var(--ease-out) calc(var(--intro) + var(--stagger) * 2 + 13 * var(--stagger-letter) + var(--dur-hover)) both; }
+  .photo :global(img) { animation: hero-zoom var(--dur-zoom) var(--ease-out) var(--intro) both; }
+  @keyframes hero-zoom { from { transform: scale(var(--scale-hover)); opacity: 0; } }
+  /* na abertura a foto aparece pela tela que se abre, voltando de um zoom maior */
+  :global(html.has-intro) .photo :global(img) { animation: hero-zoom-in var(--dur-slow) var(--ease-out) var(--intro) both; }
+  @keyframes hero-zoom-in { from { transform: scale(var(--intro-zoom)); } }
+  :global(html.lang-swap) :is(.name path, .more), :global(html.lang-swap) .photo :global(img) { animation: none; }
+</style>
