@@ -38,7 +38,7 @@
 /* sobre foto ou capa */
 .pill {
   color: var(--on-media); border-color: var(--on-media-border); background: var(--media-glass);
-  -webkit-backdrop-filter: blur(var(--blur-pill)); backdrop-filter: blur(var(--blur-pill));
+  backdrop-filter: blur(var(--blur-pill));
 }
 .pill .i { color: var(--pc, var(--on-media)); }
 
@@ -150,7 +150,7 @@
 /* vidro (cards 1 e 3) */
 .glass-card {
   border: var(--border-w) solid var(--hello-edge); background: var(--hello-bg);
-  backdrop-filter: blur(var(--hello-blur)); -webkit-backdrop-filter: blur(var(--hello-blur));
+  backdrop-filter: blur(var(--hello-blur));
 }
 /* modelo "título em cima, descrição embaixo" (hero e contato) */
 .hello-in {

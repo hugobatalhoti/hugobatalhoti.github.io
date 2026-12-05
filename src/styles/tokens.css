@@ -237,7 +237,7 @@
   --hello-edge: rgba(255, 255, 255, .10);
   --hello-muted: rgba(255, 255, 255, .55);
   --hello-meta: rgba(255, 255, 255, .50);
-  --hello-blur: 24px;
+  --hello-blur: 16px;
   --avail-w: 220px;      /* card "Disponível para trabalho" (opaco, compacto) */
   --avail-h: 64px;
   --avail-bg: #0E0E0E;
@@ -344,7 +344,7 @@
   --blur: 6px;
   --blur-sm: 3px;
   --blur-glass: 16px;
-  --glass-blur: 22px;
+  --glass-blur: 15px;
   --glass-sat: 180%;
   --blur-pill: 8px;
   --scale-hover: 1.03;

@@ -12,5 +12,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   build: { format: 'directory', inlineStylesheets: 'auto' },
+  // gera também a versão -webkit- do desfoque (Safari/iPhone antes do 18); no código, escrever só backdrop-filter
+  vite: { build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16', 'ios16'] } },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 });

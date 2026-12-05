@@ -517,7 +517,7 @@ const meta = [
     width: var(--ibox-sm); height: var(--ibox-sm); border-radius: var(--r-pill);
     display: grid; place-items: center;
     color: var(--on-media); background: var(--media-glass-strong); border: var(--border-w) solid var(--on-media-border);
-    -webkit-backdrop-filter: blur(var(--blur-pill)); backdrop-filter: blur(var(--blur-pill));
+    backdrop-filter: blur(var(--blur-pill));
     opacity: 0; transform: translateY(var(--rise-sm));
     transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
   }
@@ -617,7 +617,7 @@ const meta = [
     height: var(--pill-h); padding: 0 var(--pill-pad) 0 var(--pill-pad-icon); border-radius: var(--r-pill);
     font: var(--fw-regular) var(--fs-xs) / 1 var(--font-text);
     color: var(--on-media-muted); background: var(--media-glass-strong); border: var(--border-w) solid var(--on-media-border);
-    -webkit-backdrop-filter: blur(var(--blur-pill)); backdrop-filter: blur(var(--blur-pill));
+    backdrop-filter: blur(var(--blur-pill));
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
   }

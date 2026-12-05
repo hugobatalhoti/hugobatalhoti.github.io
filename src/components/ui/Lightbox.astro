@@ -50,7 +50,7 @@ const d = t(Astro.props.lang).case;
   .lb-bg {
     position: absolute; inset: 0; z-index: -1;
     background: color-mix(in srgb, var(--bg) 94%, transparent);
-    -webkit-backdrop-filter: blur(var(--blur-glass)); backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
   }
 
   /* coluna: largura = largura da imagem (calculada no script em --lb-w) */
