@@ -103,7 +103,8 @@ function initStack() {
 }
 
 /* ---------- trilhos horizontais ---------- */
-const rails = new Map<HTMLElement, ScrollTrigger>();
+/** onde cada trilho começa e termina, em posição de scroll da página */
+const rails = new Map<HTMLElement, { start: number; end: number }>();
 
 /** Leva o trilho até o card que contém "el" (ex.: última etapa vista na tela ampliada). */
 export function syncRail(el: HTMLElement) {
@@ -116,6 +117,59 @@ export function syncRail(el: HTMLElement) {
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
   else window.scrollTo({ top: y, behavior: 'instant' });
   ScrollTrigger.update();
+}
+
+/*
+ * Trilho no toque: quem prende a seção é o próprio navegador (position: sticky) e, onde há suporte,
+ * é ele também que move os cards (animação ligada ao scroll). Assim o movimento acompanha o dedo
+ * na taxa da tela, sem esperar o JavaScript. Sem suporte, o JavaScript move o trilho.
+ */
+function stickyRail(sec: HTMLElement, pin: HTMLElement, track: HTMLElement, cards: HTMLElement[], count: HTMLElement | null) {
+  const native = CSS.supports('animation-timeline: view()');
+  sec.classList.add('stick');
+  sec.classList.toggle('tl', native);
+  let top = 0, dist = 0, pw = 0, lefts: number[] = [], frame = 0, shown = -1, width = 0;
+  const paint = () => {
+    frame = 0;
+    const p = dist ? clamp((top - sec.getBoundingClientRect().top) / dist) : 0;
+    if (!native) track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
+    cards.forEach((c, i) => {
+      const off = lefts[i] - p * dist > pw * 0.92;
+      if (c.classList.contains('off') !== off) c.classList.toggle('off', off);
+    });
+    const at = Math.round(p * (cards.length - 1)) + 1;
+    if (count && at !== shown) { shown = at; count.textContent = `${at} / ${cards.length}`; }
+  };
+  const queue = () => { frame ||= requestAnimationFrame(paint); };
+  const layout = () => {
+    // a barra do navegador muda a altura da tela durante o scroll: só a largura (ou o conteúdo) refaz a conta
+    const ph = pin.offsetHeight;
+    pw = pin.clientWidth;
+    dist = Math.max(0, track.scrollWidth - pw);
+    if (width !== innerWidth) { width = innerWidth; top = Math.round((innerHeight - ph) / 2); }
+    lefts = cards.map((c) => c.offsetLeft);
+    sec.style.setProperty('--rail-top', `${top}px`);
+    sec.style.setProperty('--rail-ph', `${ph}px`);
+    sec.style.setProperty('--rail-dist', `${dist}px`);
+    queue();
+  };
+  layout();
+  const watch = new ResizeObserver(() => { const d = dist; layout(); if (d !== dist) ScrollTrigger.refresh(); });
+  watch.observe(pin);
+  watch.observe(track);
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', layout);
+  const start = () => sec.getBoundingClientRect().top + scrollY - top;
+  rails.set(sec, { get start() { return start(); }, get end() { return start() + dist; } });
+  return () => {
+    watch.disconnect();
+    removeEventListener('scroll', queue);
+    removeEventListener('resize', layout);
+    cancelAnimationFrame(frame);
+    sec.classList.remove('stick', 'tl');
+    ['--rail-top', '--rail-ph', '--rail-dist'].forEach((v) => sec.style.removeProperty(v));
+    track.style.transform = '';
+  };
 }
 
 function initRails() {
@@ -145,12 +199,13 @@ function initRails() {
       },
     }); rails.set(sec, tw.scrollTrigger!); };
     // poucos cards (Rail.astro): no desktop é uma grade parada; a trava só existe nas telas menores
-    if ('railFit' in sec.dataset) {
-      gsap.matchMedia().add('(max-width: 959.98px)', () => {
-        run();
-        return () => { rails.delete(sec); cards.forEach((c) => c.classList.remove('off')); };
-      });
-    } else run();
+    const fit = 'railFit' in sec.dataset;
+    gsap.matchMedia().add({ all: 'all', touch: '(pointer: coarse)', narrow: '(max-width: 959.98px)' }, (ctx) => {
+      const { touch, narrow } = ctx.conditions!;
+      if (fit && !narrow) return;
+      const undo = touch ? stickyRail(sec, pin, track, cards, count) : (run(), undefined);
+      return () => { undo?.(); rails.delete(sec); cards.forEach((c) => c.classList.remove('off')); };
+    });
   });
 }
 

@@ -334,6 +334,7 @@
   --intro-t-step: .13s;  /* abertura: atraso entre uma peça e a próxima (elas se emendam) */
   --dur-glow: 1.2s;     /* cor da marca no fundo dos projetos */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-linear: linear;   /* só para movimento preso ao scroll */
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --stagger: 90ms;
   --stagger-word: 50ms;

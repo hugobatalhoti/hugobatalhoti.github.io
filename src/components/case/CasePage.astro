@@ -476,6 +476,11 @@ const meta = [
     transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-slow) var(--ease-out), filter var(--dur-reveal) var(--ease-out);
   }
   .icard:global(.off) { opacity: var(--off-opacity); transform: translateX(var(--rail-off-x)); filter: blur(var(--blur-sm)); }
+  /* no toque, sem desfoque: é o que mais pesa com o card em movimento */
+  @media (pointer: coarse) {
+    .icard { transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+    .icard:global(.off) { filter: none; }
+  }
   .top { display: flex; justify-content: space-between; align-items: flex-start; }
   /* ícones neutros: a cor da marca já aparece nas imagens */
   .icard .ibox { width: var(--ibox-lg); height: var(--ibox-lg); border-radius: var(--r-md); color: var(--text); }
