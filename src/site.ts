@@ -9,6 +9,8 @@ export const SITE = {
   tiktok: 'https://www.tiktok.com/@hbatalhoti',
   behance: 'https://www.behance.net/hbatalhoti',
   timeZone: 'America/Sao_Paulo',
+  /** ID de medição do Google Analytics (GA4), formato G-XXXXXXXXXX. Vazio: o Analytics não é carregado */
+  gaId: 'G-KNQWL0E1HF',
   /** página de captura da Foldfy (botão Conhecer a Foldfy do case). Vazio: o botão aparece com Em breve e não leva a lugar nenhum */
   foldfyUrl: 'https://foldfy.app',
 } as const;

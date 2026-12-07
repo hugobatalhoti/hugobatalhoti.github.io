@@ -11,6 +11,7 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Intro from '../components/layout/Intro.astro';
 import { t, type Lang } from '../i18n/ui';
+import { SITE } from '../site';
 
 interface Props {
   lang: Lang;
@@ -83,6 +84,13 @@ const preload = woff.find((f) => f.weight === '600' || f.weight.includes(' ')) ?
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {preload && <link rel="preload" href={`/fonts/${preload.file}`} as="font" type="font/woff2" crossorigin />}
     {fontCss && <style is:inline set:html={fontCss} />}
+    {SITE.gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>}
+    {SITE.gaId && <script is:inline define:vars={{ gaId: SITE.gaId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', gaId);
+    </script>}
     <!-- a primeira pintura espera o fim do body: dá tempo de restaurar a posição na troca de idioma -->
     <link rel="expect" href="#vt-ready" blocking="render" />
 
@@ -194,6 +202,21 @@ const preload = woff.find((f) => f.weight === '600' || f.weight.includes(' ')) ?
       })();
     </script>
     <div id="vt-ready" hidden></div>
+
+    <!-- limpa o ?utm_ da barra de endereço depois que o Analytics leu (a visita continua contada) -->
+    <script is:inline>
+      (function () {
+        try {
+          var u = new URL(location.href), p = new URLSearchParams(u.search), tem = false;
+          Array.from(p.keys()).forEach(function (k) { if (k.indexOf('utm_') === 0) { p.delete(k); tem = true; } });
+          if (!tem) return;
+          setTimeout(function () {
+            var q = p.toString();
+            history.replaceState(history.state, '', u.pathname + (q ? '?' + q : '') + u.hash);
+          }, 1500);
+        } catch (e) {}
+      })();
+    </script>
 
     <script>
       import '../scripts/main';
