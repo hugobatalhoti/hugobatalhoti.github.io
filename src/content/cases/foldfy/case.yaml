@@ -8,13 +8,13 @@ kind: desk
 platformIcon: layout-dashboard
 
 card:
-  desktop: ./img/foldfy-cover.jpg
-  mobile: ./img/foldfy-cover.jpg
+  desktop: ./img/foldfy-capa-carteiras.jpg
+  mobile: ./img/foldfy-capa-carteiras.jpg
   position: 50% 60%
   positionMobile: 50% 60%
   alt:
-    pt: Monitor com a tela de carteiras da Foldfy, diante de um brilho roxo
-    en: Monitor showing Foldfy’s wallets screen, in front of a purple glow
+    pt: Tela de carteiras do Foldfy em um monitor
+    en: Foldfy’s wallets screen on a monitor
 
 # Telas do produto por categoria (seção "Telas"). Cada tela tem a versão escura (src) e a clara
 # (srcLight); a página mostra a do tema do site. Modais aparecem sobre a tela que os abre, escurecida.
