@@ -33,16 +33,16 @@ const socials = [
         <div>
           <h2>{d.foot.nav}</h2>
           <ul>
-            <li><a href={home}>{d.foot.home}</a></li>
-            <li><a href={`${home}#work`}>{d.nav.work}</a></li>
-            <li><a href={`${home}#about`}>{d.nav.about}</a></li>
-            <li><a href={`${home}#services`}>{d.nav.services}</a></li>
+            <li><a href={home} data-clique="menu_rodape_inicio">{d.foot.home}</a></li>
+            <li><a href={`${home}#work`} data-clique="menu_rodape_projetos">{d.nav.work}</a></li>
+            <li><a href={`${home}#about`} data-clique="menu_rodape_sobre">{d.nav.about}</a></li>
+            <li><a href={`${home}#services`} data-clique="menu_rodape_servicos">{d.nav.services}</a></li>
           </ul>
         </div>
         <div>
           <h2>Cases</h2>
           <ul>
-            {cases.map((c) => <li><a href={path(lang, `/cases/${c.slug}`)}><Icon name="arrow-up-right" />{c.data.name}</a></li>)}
+            {cases.map((c) => <li><a href={path(lang, `/cases/${c.slug}`)} data-clique={`case_${c.slug}`}><Icon name="arrow-up-right" />{c.data.name}</a></li>)}
           </ul>
         </div>
         <div>
@@ -51,7 +51,7 @@ const socials = [
             {
               socials.map((s) => (
                 <li>
-                  <a href={s.href} target="_blank" rel="noopener">
+                  <a href={s.href} target="_blank" rel="noopener" data-clique={`${s.icon}_rodape`}>
                     <Icon name={s.icon} />{s.label}<span class="sr-only">{d.a11y.newTab}</span>
                   </a>
                 </li>

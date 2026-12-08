@@ -88,6 +88,7 @@ const preload = woff.find((f) => f.weight === '600' || f.weight.includes(' ')) ?
     {SITE.gaId && <script is:inline define:vars={{ gaId: SITE.gaId }}>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
+      window.gtag = gtag; // usado pelos cliques (scripts/clicks.ts)
       gtag('js', new Date());
       gtag('config', gaId);
     </script>}

@@ -23,6 +23,7 @@ const d = t(lang);
           class="row"
           href={path(lang, `/cases/${c.slug}`)}
           data-case-link={c.slug}
+          data-clique={`case_${c.slug}`}
           data-color={c.data.color}
           data-ctext={c.data.onColor}
           style={`--pc:${c.data.color};--pt:${c.data.onColor}`}

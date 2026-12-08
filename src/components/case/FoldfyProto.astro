@@ -44,13 +44,13 @@ const WIDTHS = [960, 1600, 2400, 3200];
     </div>
     <div class="fp-act">
       {SITE.foldfyUrl
-        ? <a class="btn btn-primary btn-sm" href={SITE.foldfyUrl} target="_blank" rel="noopener"><span>{d.cta}</span></a>
+        ? <a class="btn btn-primary btn-sm" href={SITE.foldfyUrl} target="_blank" rel="noopener" data-clique="foldfy_site_case"><span>{d.cta}</span></a>
         : <a class="btn btn-primary btn-sm" role="link" aria-disabled="true"><span>{d.cta}</span></a>}
       <button class="btn btn-secondary btn-sm" type="button" data-fp-reset><Icon name="rotate-ccw" /><span>{d.reset}</span></button>
     </div>
   </div>
 
-  <div class="fp-frame" data-fp-frame>
+  <div class="fp-frame" data-fp-frame data-clique="prototipo_foldfy" data-clique-uma>
     <div class="fa" data-fp-app tabindex="-1" role="region" aria-label={`${d.region} · ${name}`} lang="pt-BR">
       {PAGES.map((p, i) => (
         <div class="fa-pg" data-fp-page={p.id} hidden={i > 0}>
@@ -98,7 +98,7 @@ const WIDTHS = [960, 1600, 2400, 3200];
     <div class="fp-hint" data-fp-hint aria-hidden="true"><span class="badge fp-chip"><b></b>{d.hint}</span></div>
   </div>
 
-  <button class="fp-card" type="button" data-fp-open data-rv>
+  <button class="fp-card" type="button" data-fp-open data-rv data-clique="prototipo_foldfy" data-clique-uma>
     <span class="fp-cover">
       <Pic src={tela('dash', 'd')} class="th-d" alt="" widths={[480, 800, 1200]} sizes="92vw" />
       <Pic src={tela('dash', 'l')} class="th-l" alt="" widths={[480, 800, 1200]} sizes="92vw" />

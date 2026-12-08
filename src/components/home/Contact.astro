@@ -11,9 +11,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t(lang);
 const links = [
-  { href: `mailto:${SITE.email}`, text: SITE.email, icon: 'mail-fill', ext: false },
-  { href: SITE.whatsapp, text: SITE.phone, icon: 'whatsapp', ext: true },
-  { href: SITE.instagram.url, text: SITE.instagram.handle, icon: 'instagram', ext: true },
+  { href: `mailto:${SITE.email}`, text: SITE.email, icon: 'mail-fill', clique: 'email_contato', ext: false },
+  { href: SITE.whatsapp, text: SITE.phone, icon: 'whatsapp', clique: 'whatsapp_contato', ext: true },
+  { href: SITE.instagram.url, text: SITE.instagram.handle, icon: 'instagram', clique: 'instagram_contato', ext: true },
 ];
 ---
 
@@ -31,7 +31,7 @@ const links = [
           </footer>
         </article>
       </div>
-      <a class="btn btn-primary mega" href={SITE.whatsapp} target="_blank" rel="noopener">
+      <a class="btn btn-primary mega" href={SITE.whatsapp} target="_blank" rel="noopener" data-clique="conversar_contato">
         <span>{d.contact.big}</span><span class="sr-only">WhatsApp {d.a11y.newTab}</span>
       </a>
       </div>
@@ -39,7 +39,7 @@ const links = [
         {
           links.map((l) => (
             <li>
-              <a class="btn btn-secondary" href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>
+              <a class="btn btn-secondary" href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined} data-clique={l.clique}>
                 <Icon name={l.icon} /><span>{l.text}</span>
                 {l.ext && <span class="sr-only">{d.a11y.newTab}</span>}
               </a>

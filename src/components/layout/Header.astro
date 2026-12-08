@@ -13,23 +13,23 @@ const { lang, altPath } = Astro.props;
 const d = t(lang);
 const home = path(lang, '/');
 const links = [
-  { id: 'work', label: d.nav.work, icon: 'layers' },
-  { id: 'about', label: d.nav.about, icon: 'user' },
-  { id: 'services', label: d.nav.services, icon: 'sparkles' },
+  { id: 'work', clique: 'menu_projetos', label: d.nav.work, icon: 'layers' },
+  { id: 'about', clique: 'menu_sobre', label: d.nav.about, icon: 'user' },
+  { id: 'services', clique: 'menu_servicos', label: d.nav.services, icon: 'sparkles' },
 ];
 ---
 
 <header class="hdr" data-hdr>
   <div class="hdr-in">
-    <Lockup href={home} label={d.a11y.home} />
+    <Lockup href={home} label={d.a11y.home} clique="menu_inicio" />
     <nav class="nav" aria-label={d.a11y.mainNav}>
-      {links.map((l, i) => <a href={`${home}#${l.id}`} style={`view-transition-name: nav-${i}`}>{l.label}</a>)}
+      {links.map((l, i) => <a href={`${home}#${l.id}`} style={`view-transition-name: nav-${i}`} data-clique={l.clique}>{l.label}</a>)}
     </nav>
     <div class="ctrls">
       <nav class="tog" aria-label={d.a11y.lang} data-v={lang}>
         <i aria-hidden="true"></i>
-        <a href={altPath.pt} hreflang="pt-BR" lang="pt-BR" aria-current={lang === 'pt' ? 'true' : undefined} data-lang="pt">PT</a>
-        <a href={altPath.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined} data-lang="en">EN</a>
+        <a href={altPath.pt} hreflang="pt-BR" lang="pt-BR" aria-current={lang === 'pt' ? 'true' : undefined} data-lang="pt" data-clique={lang !== 'pt' ? 'idioma_pt' : undefined}>PT</a>
+        <a href={altPath.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined} data-lang="en" data-clique={lang !== 'en' ? 'idioma_en' : undefined}>EN</a>
       </nav>
       <button class="ibtn" type="button" data-theme-toggle aria-label={d.a11y.theme}>
         <Icon name="moon" class="ic-moon" /><Icon name="sun" class="ic-sun" />
@@ -51,8 +51,8 @@ const links = [
 </header>
 
 <nav class="mnav" id="mnav" aria-label={d.a11y.menu} data-mnav inert>
-  {links.map((l) => <a class="lnk" href={`${home}#${l.id}`}><Icon name={l.icon} /><span>{l.label}</span></a>)}
-  <a class="btn btn-primary btn-lg" href={SITE.whatsapp} target="_blank" rel="noopener">
+  {links.map((l) => <a class="lnk" href={`${home}#${l.id}`} data-clique={l.clique}><Icon name={l.icon} /><span>{l.label}</span></a>)}
+  <a class="btn btn-primary btn-lg" href={SITE.whatsapp} target="_blank" rel="noopener" data-clique="whatsapp_menu">
     <Icon name="whatsapp" /><span>{d.contact.wa}</span><span class="sr-only">{d.a11y.newTab}</span>
   </a>
 </nav>

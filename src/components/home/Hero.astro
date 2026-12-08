@@ -45,7 +45,7 @@ const d = t(lang);
       <span class="sr-only">Hugo Batalhoti · UI/UX Designer</span>
       <svg viewBox={WORD_BOLD_BOX} aria-hidden="true">{WORD_BOLD_LETTERS.map((d, l) => <path d={d} fill="currentColor" style={`--l:${l}`} />)}</svg>
     </h1>
-    <a class="more" href={`${path(lang, '/')}#work`}>
+    <a class="more" href={`${path(lang, '/')}#work`} data-clique="ver_projetos_topo">
       <span>{d.hero.more}</span><span class="arrow" aria-hidden="true"><Icon name="arrow-down" /></span>
     </a>
   </div>

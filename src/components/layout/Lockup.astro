@@ -1,10 +1,10 @@
 ---
 import { WORD, MARK } from './brand';
-interface Props { href: string; label: string; size?: 'md' | 'lg' }
-const { href, label, size = 'md' } = Astro.props;
+interface Props { href: string; label: string; size?: 'md' | 'lg'; clique?: string }
+const { href, label, size = 'md', clique } = Astro.props;
 ---
 
-<a class:list={['lockup', size]} href={href} aria-label={label}>
+<a class:list={['lockup', size]} href={href} aria-label={label} data-clique={clique}>
   <svg viewBox="0 0 131 19" aria-hidden="true">
     <path class="lk-word" d={WORD} fill="currentColor" />
     {MARK.map((d) => <path class="lk-mark" d={d} fill="currentColor" />)}

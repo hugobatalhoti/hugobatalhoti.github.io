@@ -8,7 +8,11 @@ const root = document.documentElement;
    aria-pressed = tema claro ligado. */
 export function initTheme() {
   const btns = $$('[data-theme-toggle]');
-  const sync = () => btns.forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.mode === 'light')));
+  const sync = () => btns.forEach((b) => {
+    const light = root.dataset.mode === 'light';
+    b.setAttribute('aria-pressed', String(light));
+    b.dataset.clique = light ? 'tema_escuro' : 'tema_claro'; // o tema que o clique vai escolher
+  });
   sync();
   btns.forEach((btn) =>
     btn.addEventListener('click', () => {

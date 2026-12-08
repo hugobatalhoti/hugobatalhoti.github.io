@@ -81,7 +81,7 @@ const meta = [
   </div>
 
   <header class="case-head container" data-seq>
-    <a class="btn btn-secondary btn-sm" href={`${path(lang, '/')}#work`} data-back data-rv><Icon name="arrow-left" /><span>{d.case.back}</span></a>
+    <a class="btn btn-secondary btn-sm" href={`${path(lang, '/')}#work`} data-back data-rv data-clique="voltar_projetos_case"><Icon name="arrow-left" /><span>{d.case.back}</span></a>
     <SplitText text={data.name} as="h1" />
     <p class="case-desc" data-rv>{copy.desc}</p>
     {copy.badge && <p class="case-badge" data-rv><Tag icon="info" text={copy.badge} /></p>}
@@ -432,7 +432,7 @@ const meta = [
 
   <div class="container case-cta">
     <p>{d.case.cta}</p>
-    <a class="btn btn-primary btn-lg" href={SITE.whatsapp} target="_blank" rel="noopener">
+    <a class="btn btn-primary btn-lg" href={SITE.whatsapp} target="_blank" rel="noopener" data-clique="whatsapp_case">
       <Icon name="whatsapp" /><span>{d.case.talk}</span><span class="sr-only">{d.a11y.newTab}</span>
     </a>
   </div>

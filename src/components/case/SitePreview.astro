@@ -29,11 +29,11 @@ const d = dict(lang).case.site;
 
 <section class="blk container sp" aria-labelledby="siteH" data-site style={`--sp-dot:${dot};--sp-bg:${bg}`}>
   <div class="blk-tag sp-tag"><Tag icon="monitor" text={d.tag} as="h2" id="siteH" /></div>
-  <div class="sp-frame" data-site-frame>
+  <div class="sp-frame" data-site-frame data-clique={`prototipo_${slug}`} data-clique-uma>
     <div class={`${p} ${p}-d`} data-site-view="desktop" tabindex="0" role="region" aria-label={`${d.region} · ${name}`} lang={siteLang}></div>
     <div class="sp-hint" data-site-hint aria-hidden="true"><span class="badge sp-chip"><b></b>{d.hint}</span></div>
   </div>
-  <button class="sp-card" type="button" data-site-open data-rv>
+  <button class="sp-card" type="button" data-site-open data-rv data-clique={`prototipo_${slug}`} data-clique-uma>
     <span class="sp-notch"></span>
     <span class="sp-screen"><Pic src={cover} alt="" widths={[390, 585, 780, 1170]} sizes="22rem" /></span>
     <span class="badge sp-chip"><b></b>{d.tap}</span>

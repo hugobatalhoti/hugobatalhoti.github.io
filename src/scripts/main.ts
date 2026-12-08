@@ -6,8 +6,10 @@ import { initFlowmap } from './flowmap';
 import { initSwipe } from './swipe';
 import { initTabs } from './tabs';
 import { initSentences } from './sentences';
+import { initClicks } from './clicks';
 import { SITE } from '../site';
 
+initClicks();
 initTheme();
 initMenu();
 initAccordion();
