@@ -35,7 +35,7 @@ const d = dict(lang).case.site;
   </div>
   <button class="sp-card" type="button" data-site-open data-rv data-clique={`prototipo_${slug}`} data-clique-uma>
     <span class="sp-notch"></span>
-    <span class="sp-screen"><Pic src={cover} alt="" widths={[390, 585, 780, 1170]} sizes="22rem" /></span>
+    <span class="sp-screen"><Pic src={cover} alt={`${name} · ${d.region}`} widths={[390, 585, 780, 1170]} sizes="22rem" /></span>
     <span class="badge sp-chip"><b></b>{d.tap}</span>
   </button>
   {note && <p class="sp-note"><span class="chip"><Icon name="info" />{note}</span></p>}

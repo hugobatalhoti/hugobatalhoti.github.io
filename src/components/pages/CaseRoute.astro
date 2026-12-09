@@ -15,7 +15,7 @@ const og = await getImage({ src: c.data.card.desktop, width: 1200, format: 'jpg'
 
 <Base
   lang={lang}
-  title={c.data.name}
+  title={lang === 'en' ? `${c.data.name}, UI/UX design case study` : `${c.data.name}, case de UI/UX design`}
   description={c.copy.desc}
   altPath={{ pt: `/cases/${slug}/`, en: `/en/cases/${slug}/` }}
   ogImage={og.src}

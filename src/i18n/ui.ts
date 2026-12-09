@@ -11,7 +11,7 @@ type Service = { icon: string; title: string; text: string; items: Item[] };
 const pt = {
   meta: {
     title: 'Hugo Batalhoti · UI/UX Designer',
-    description: 'Portfólio de Hugo Batalhoti, UI/UX designer freelancer de apps, sites e produtos digitais.',
+    description: 'Hugo Batalhoti, UI/UX designer no Brasil. Crio apps, sites e dashboards para empresas de todo o Brasil, 100% remoto.',
     locale: 'pt_BR',
     htmlLang: 'pt-BR',
   },
@@ -59,7 +59,7 @@ const pt = {
     loc: 'Paraná, Brasil',
     p: [
       'Sou UI/UX designer e trabalho com design há 8 anos.',
-      'Desde 2023, crio sites, aplicativos e dashboards para empresas, organizando informações e fluxos em interfaces claras, consistentes e fiéis à marca.',
+      'Desde 2023, crio sites, aplicativos e dashboards para empresas, organizando informações e fluxos em interfaces claras, consistentes e fiéis à marca. Atendo clientes de todo o Brasil, 100% online.',
     ],
     facts: [
       { icon: 'briefcase', text: 'UI/UX designer desde 2023' },
@@ -107,7 +107,7 @@ const pt = {
     nocopy: 'Não deu para copiar. O e-mail é ',
   },
   foot: {
-    tag: 'UI/UX designer freelancer. Apps, sites e produtos digitais com clareza do primeiro ao último pixel.',
+    tag: 'UI/UX designer freelancer. Apps, sites e produtos digitais com clareza do primeiro ao último pixel. Atendo todo o Brasil.',
     nav: 'Navegação',
     home: 'Início',
     blog: 'Blog',
@@ -198,7 +198,7 @@ const pt = {
 const en: typeof pt = {
   meta: {
     title: 'Hugo Batalhoti · UI/UX Designer',
-    description: 'Portfolio of Hugo Batalhoti, a freelance UI/UX designer for apps, websites and digital products.',
+    description: 'Hugo Batalhoti, UI/UX designer in Brazil. I create apps, websites and dashboards for companies across Brazil, fully remote.',
     locale: 'en_US',
     htmlLang: 'en',
   },
@@ -246,7 +246,7 @@ const en: typeof pt = {
     loc: 'Paraná, Brazil',
     p: [
       "I'm a UI/UX designer with 8 years of design experience.",
-      "Since 2023, I've been creating websites, apps and dashboards for companies, turning information and flows into clear, consistent interfaces that stay true to the brand.",
+      "Since 2023, I've been creating websites, apps and dashboards for companies, turning information and flows into clear, consistent interfaces that stay true to the brand. I work with clients across Brazil, fully remote.",
     ],
     facts: [
       { icon: 'briefcase', text: 'UI/UX designer since 2023' },
@@ -294,7 +294,7 @@ const en: typeof pt = {
     nocopy: "Couldn't copy. The email is ",
   },
   foot: {
-    tag: 'Freelance UI/UX designer. Apps, websites and digital products, clear from the first pixel to the last.',
+    tag: 'Freelance UI/UX designer. Apps, websites and digital products, clear from the first pixel to the last. Working across Brazil.',
     nav: 'Navigation',
     home: 'Home',
     social: 'Contact & social',

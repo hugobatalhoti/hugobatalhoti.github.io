@@ -7,12 +7,25 @@ import Services from '../home/Services.astro';
 import Blog from '../home/Blog.astro';
 import Contact from '../home/Contact.astro';
 import type { Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+
+/* dados para buscadores e IAs: só nome, profissão, país e redes (sem cidade nem endereço) */
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  jobTitle: 'UI/UX designer',
+  url: new URL(lang === 'en' ? '/en/' : '/', Astro.site ?? Astro.url.origin).href,
+  homeLocation: { '@type': 'Country', name: lang === 'en' ? 'Brazil' : 'Brasil' },
+  sameAs: [SITE.linkedin, SITE.instagram.url, SITE.behance, SITE.tiktok].filter(Boolean),
+};
 ---
 
 <Base lang={lang} altPath={{ pt: '/', en: '/en/' }} intro>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
   <Hero lang={lang} />
   <Work lang={lang} />
   <About lang={lang} />
