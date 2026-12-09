@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hugobatalhoti.com.br/sitemap-index.xml

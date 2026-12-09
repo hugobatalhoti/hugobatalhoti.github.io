@@ -11,6 +11,9 @@ import nodePath from 'node:path';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/ui/Icon.astro';
 import Tag from '../components/ui/Tag.astro';
+import IconList from '../components/blog/IconList.astro';
+import Person from '../components/blog/Person.astro';
+import avatarSobre from '../assets/hugo-sobre.jpg';
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { sistema: 'sistema' } }] : [];
@@ -372,6 +375,18 @@ const icons = ['arrow-right', 'arrow-up-right', 'mail', 'map-pin', 'clock', 'spa
       <div class="ds-rows">
         <div class="ds-row"><span><span class="chip"><Icon name="monitor" />Texto regular, traço 2</span></span><span class="ds-meta"><code>--icon-stroke</code><span class="ds-note">pílulas, links</span></span></div>
         <div class="ds-row"><span><a class="btn btn-secondary" href="#icones"><span>Texto medium, traço 2,25</span><Icon name="arrow-right" class="i-go" /></a></span><span class="ds-meta"><code>--icon-stroke-strong</code><span class="ds-note">botões, menu</span></span></div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="blog">
+      <Tag icon="book-open" text="Blog" as="h2" />
+      <p class="sub">Artigos em <code>.prose</code> dentro de <code>.blog-type</code> (só Inter): primeiro parágrafo light e branco, texto corrido regular e cinza, destaques e títulos semibold e branco, seções separadas por linha fina e espaço grande; ícone solto, sem caixa. Coluna de leitura de <code>--measure-read</code> e sumário fixo à direita (<code>--toc-w</code>) a partir de 960px.</p>
+      <div class="prose">
+        <p>Primeiro parágrafo: fica em branco e um pouco maior. É o que a pessoa lê antes de decidir ficar.</p>
+        <h2>Título de seção</h2>
+        <p>Texto corrido em cinza, com <strong>destaque em branco</strong> e <a href="#blog">link sublinhado</a>.</p>
+        <IconList items={[{ icon: 'hand', title: 'Lista com ícone', text: 'Passos, o que levar, fontes. Sem fundo; o ícone guia o olho.' }, { icon: 'eye-off', title: 'Máximo de três itens', text: 'Mais que isso vira texto corrido.' }]} />
+        <Person src={avatarSobre} name="Nome da pessoa" role="Papel ou contexto" credit="Foto: fonte" />
       </div>
     </section>
 

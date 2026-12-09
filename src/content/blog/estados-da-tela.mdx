@@ -1,0 +1,70 @@
+---
+title: "Os estados da tela que ninguém desenha"
+description: "Carregando, erro e sucesso: a tela de pagamento tem várias versões, e é nelas que a pessoa decide se confia."
+date: 2026-12-07
+tags: ["Interface", "Estados", "Confiança"]
+cover: ../../assets/blog/estados-da-tela/capa.jpg
+coverAlt: "Ilustração de três telas de celular lado a lado: uma carregando, uma com aviso de falha e uma com confirmação de sucesso em azul"
+video: "https://www.instagram.com/p/Dgn7xkjuBkq/"
+order: 5
+minutes: 4
+---
+import StatesFigure from '../../components/blog/StatesFigure.astro';
+import Stats from '../../components/blog/Stats.astro';
+import IconList from '../../components/blog/IconList.astro';
+
+Você está na fila do mercado, vai pagar no Pix e o app só fica girando. Passam dez segundos, quinze. Tem gente atrás de você, e a tela não diz se o pagamento foi, se está indo ou se travou.
+
+## O problema
+
+Então você toca de novo. Agora pode ter pago duas vezes, ou nenhuma, e ninguém avisou. Isso acontece quando só a tela de quando tudo dá certo foi desenhada.
+
+## O que são estados da tela
+
+A tela de pagamento tem outras versões: enquanto carrega, quando falha, quando funciona. Cada uma é um **estado da tela**. Quem desenha produto precisa desenhar todos, não só o que aparece na apresentação.
+
+<StatesFigure />
+
+## Carregando
+
+Enquanto carrega, a tela diz o que está fazendo e **bloqueia o botão**. "Enviando seu Pix. Não feche o app." resolve duas dúvidas de uma vez, e o botão desativado impede que alguém pague duas vezes sem querer.
+
+## Quando falha
+
+Quando falha, a tela diz **o que aconteceu com o dinheiro** e **o que fazer agora**: "Não conseguimos concluir o pagamento. Nada foi cobrado.", com um botão claro de "Tentar de novo". A pessoa não precisa adivinhar nada.
+
+Esses textos são exemplos de como a tela deve se comportar. O conteúdo real de cada mensagem depende do que o sistema de pagamento consegue garantir.
+
+## Quando dá certo
+
+O sucesso também precisa ser claro. Confirmar com uma tela própria que o pagamento foi feito tira a pessoa da dúvida e fecha o fluxo.
+
+## Por que isso pesa na confiança
+
+Informar o status do sistema é a **primeira das 10 heurísticas de usabilidade** de Jakob Nielsen: o design deve manter as pessoas informadas sobre o que está acontecendo, com feedback adequado em tempo razoável. O Nielsen Norman Group conecta isso diretamente à confiança na marca.
+
+Os tempos também importam. Nielsen descreve três limites de resposta, que valem desde os anos 1990:
+
+<Stats items={[
+  { value: "0,1 s", label: "a pessoa sente que o sistema reage na hora; nenhum aviso é necessário" },
+  { value: "1 s", label: "o raciocínio continua sem interrupção, embora ela note a demora" },
+  { value: "10 s", label: "limite para manter a atenção; acima disso, mostre o andamento" },
+]} caption="Limites de tempo de resposta de Jakob Nielsen (Nielsen Norman Group)." />
+
+Quando o assunto é dinheiro, é nesse momento que a pessoa decide se confia no produto. Não pelo visual bonito, mas pelo que a tela diz quando algo dá errado.
+
+## O que isso ensina
+
+<IconList label="O que levar para o seu produto" items={[
+  { icon: "loader", title: "Desenhe o carregando", text: "Diga o que está acontecendo e bloqueie a ação que não pode se repetir." },
+  { icon: "circle-alert", title: "Desenhe a falha", text: "Explique o que aconteceu com o dinheiro e ofereça o próximo passo." },
+  { icon: "circle-check", title: "Desenhe o sucesso", text: "Confirme com clareza que deu certo, para fechar a dúvida." },
+]} />
+
+## Fontes
+
+<IconList compact label="Fontes" items={[
+  { title: "Nielsen Norman Group, 10 Usability Heuristics for User Interface Design", href: "https://www.nngroup.com/articles/ten-usability-heuristics/" },
+  { title: "Nielsen Norman Group, Visibility of System Status (Usability Heuristic #1)", href: "https://www.nngroup.com/articles/visibility-system-status/" },
+  { title: "Jakob Nielsen, Response Times: The 3 Important Limits", href: "https://www.nngroup.com/articles/response-times-3-important-limits/" },
+]} />

@@ -1,0 +1,45 @@
+---
+/** Figura do artigo do botão de 300 milhões: a tela de login antes (com Cadastrar) e depois (com Continuar). */
+---
+
+<figure class="ff">
+  <div class="pair">
+    <div class="side">
+      <span class="chip">Antes</span>
+      <div class="card" aria-hidden="true">
+        <span class="lb">E-mail</span><span class="fld"></span>
+        <span class="lb">Senha</span><span class="fld dots"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="btns"><span class="b p">Entrar</span><span class="b s">Cadastrar</span></div>
+        <span class="lk">Esqueci a senha</span>
+      </div>
+    </div>
+    <div class="side">
+      <span class="chip">Depois</span>
+      <div class="card" aria-hidden="true">
+        <span class="lb">E-mail</span><span class="fld"></span>
+        <span class="lb">Senha</span><span class="fld dots"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="btns"><span class="b p">Continuar</span></div>
+        <span class="note">Você não precisa criar uma conta para comprar.</span>
+      </div>
+    </div>
+  </div>
+  <figcaption>A tela de e-mail e senha antes do pagamento, como contou Spool: o botão Cadastrar sai e entra Continuar, com um aviso. Redesenhada aqui, não é a tela real da loja.</figcaption>
+</figure>
+
+<style>
+  .pair { display: grid; gap: var(--s-5); }
+  .side { display: grid; grid-template-rows: auto 1fr; gap: var(--s-3); justify-items: start; }
+  .card { width: 100%; height: 100%; align-content: start; display: grid; gap: var(--s-2); padding: var(--s-5); border: var(--border-w) solid var(--border); border-radius: var(--r-lg); background: var(--bg-elev); }
+  .lb { font: var(--fw-medium) var(--fs-xs) / 1 var(--font-sub); color: var(--text-muted); }
+  .fld { display: block; height: var(--control-md); margin-bottom: var(--s-2); border: var(--border-w) solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); }
+  .dots { display: flex; align-items: center; gap: var(--s-2); padding-inline: var(--s-3); }
+  .dots i { width: var(--s-2); height: var(--s-2); border-radius: var(--r-pill); background: var(--text-subtle); }
+  .btns { display: flex; gap: var(--s-2); margin-top: var(--s-2); }
+  .b { display: inline-flex; align-items: center; justify-content: center; height: var(--control-sm); padding: 0 var(--s-4); border-radius: var(--r-pill); font: var(--fw-medium) var(--fs-xs) / 1 var(--font-sub); }
+  .b.p { background: var(--text); color: var(--text-inverse); }
+  .b.s { border: var(--border-w) solid var(--border-strong); color: var(--text); }
+  .lk, .note { margin-top: var(--s-2); font: var(--fw-regular) var(--fs-xs) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+  .lk { text-decoration: underline; text-underline-offset: var(--s-1); }
+  figcaption { margin-top: var(--s-4); font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+  @media (min-width: 640px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

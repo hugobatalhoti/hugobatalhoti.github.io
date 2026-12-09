@@ -110,6 +110,7 @@ const pt = {
     tag: 'UI/UX designer freelancer. Apps, sites e produtos digitais com clareza do primeiro ao último pixel.',
     nav: 'Navegação',
     home: 'Início',
+    blog: 'Blog',
     social: 'Contato e redes',
     mail: 'Copiar e-mail',
     rights: 'Todos os direitos reservados',

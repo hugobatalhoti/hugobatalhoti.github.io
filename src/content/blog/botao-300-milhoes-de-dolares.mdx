@@ -1,0 +1,90 @@
+---
+title: "O botão de 300 milhões de dólares"
+description: "Trocar um botão rendeu, segundo Jared Spool, 45% mais compradores a uma loja online. Entenda o caso."
+date: 2026-11-27
+tags: ["Pesquisa", "Usabilidade", "Cadastro"]
+cover: ../../assets/blog/botao-300-milhoes/capa.jpg
+coverAlt: "Ilustração de um formulário com dois campos, um botão tracejado que saiu e um botão claro com seta que entrou"
+video: "https://www.instagram.com/p/DgP4LLEhDnx/"
+order: 2
+minutes: 5
+---
+import Person from '../../components/blog/Person.astro';
+import FormFigure from '../../components/blog/FormFigure.astro';
+import Stats from '../../components/blog/Stats.astro';
+import UsersChart from '../../components/blog/UsersChart.astro';
+import IconList from '../../components/blog/IconList.astro';
+import spool from '../../assets/blog/botao-300-milhoes/spool.jpg';
+import nielsen from '../../assets/blog/botao-300-milhoes/nielsen.jpg';
+
+Uma grande loja online perdia centenas de milhões de dólares por ano por causa de um botão, e a equipe que cuidava do site não sabia. Quem contou a história foi o consultor de usabilidade Jared Spool, num artigo de 2009 que virou clássico.
+
+## O problema
+
+Você enchia o carrinho, tocava em **Finalizar compra** e, antes de poder pagar, aparecia uma tela simples: e-mail, senha, e dois botões, **Entrar** e **Cadastrar**.
+
+<Person src={spool} name="Jared Spool" role="Consultor de usabilidade, autor do artigo The $300 Million Button (2009)" credit="Foto: The IA Conference" href="https://articles.centercentre.com/three_hund_million_button/" />
+
+Para a equipe, a tela era ótima. Quem já era cliente entrava rápido. Quem era novo fazia o cadastro uma vez e pronto.
+
+## O que o teste mostrou
+
+A equipe chamou pessoas que precisavam comprar produtos na loja, deu o dinheiro a elas e pediu uma coisa só: terminar a compra.
+
+Os clientes novos odiaram o cadastro. Um deles resumiu: **"Eu não vim aqui para começar um relacionamento. Só quero comprar."**
+
+Os clientes antigos também travaram. Quase ninguém lembrava qual e-mail tinha usado na conta, nem a senha. Depois, os dados confirmaram o que o teste sugeria: cerca de **160 mil pedidos de senha nova por dia**, e **75% de quem pedia nunca voltava para concluir a compra**.
+
+## A correção
+
+<FormFigure />
+
+A mudança foi pequena: o botão **Cadastrar** saiu e entrou **Continuar**, com um aviso de que não era preciso criar uma conta para comprar. A conta podia ser criada depois, durante o pagamento, se a pessoa quisesse.
+
+## O resultado
+
+Segundo Spool, o número de pessoas que compravam subiu **45%**, e a alteração rendeu **US$ 15 milhões a mais no primeiro mês** e **US$ 300 milhões no primeiro ano**.
+
+<Stats items={[
+  { value: "+45%", label: "de compradores" },
+  { value: "+US$ 15 mi", label: "no primeiro mês" },
+  { value: "+US$ 300 mi", label: "no primeiro ano" },
+]} caption="Números do artigo de Jared Spool (2009)." />
+
+## Como ler esses números
+
+Vale uma ressalva, porque a história costuma ser contada como se fosse uma prova fechada. A loja nunca foi identificada, os números são do próprio consultor que fez o trabalho, e não há grupo de controle: é uma comparação de antes e depois.
+
+Em 2011, o próprio Spool explicou de onde veio o valor de US$ 300 milhões: de uma conta do faturamento que ficava abandonado nos carrinhos por quem não conseguia entrar. Ele também relatou que, logo depois da mudança, as vendas subiram cerca de US$ 6 milhões na primeira semana e os pedidos de senha caíram cerca de 80%.
+
+O caso não é uma garantia de resultado. É um exemplo forte de como uma tela que parece inofensiva pode custar caro, e de como medir é o que revela isso.
+
+## Por que a equipe não viu
+
+A equipe não era ruim. Ela conhecia o site bem demais. Quem faz o produto já sabe onde fica cada coisa, então não enxerga onde o cliente trava. Nesse caso, as telas de login nem tinham medição: ninguém sabia quantas pessoas desistiam ali.
+
+## Cinco pessoas já mostram muito
+
+Para enxergar esses problemas não precisa de uma pesquisa enorme. Jakob Nielsen, da Nielsen Norman Group, mostrou que testar com **cinco pessoas** já revela cerca de **85% dos problemas** de usabilidade, quando elas representam o mesmo tipo de público.
+
+<Person src={nielsen} name="Jakob Nielsen" role="Pesquisador de usabilidade, Nielsen Norman Group" credit="Foto: Nielsen Norman Group" href="https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/" />
+
+<UsersChart />
+
+O próprio Nielsen recomenda não parar na primeira rodada: depois de corrigir o que apareceu, vale repetir com mais cinco pessoas. Se o produto atende grupos bem diferentes, cada grupo precisa ter os seus testadores.
+
+## O que isso ensina
+
+<IconList label="O que levar para o seu produto" items={[
+  { icon: "users", title: "Teste com quem nunca viu o produto", text: "Cinco pessoas, uma tarde. É a forma mais barata de ver a tela pelos olhos de quem chega pela primeira vez." },
+  { icon: "user-round-x", title: "Não exija conta antes da hora", text: "Se a pessoa só quer comprar, pedir cadastro antes do pagamento é um obstáculo. Deixe criar a conta depois." },
+  { icon: "chart-no-axes-column", title: "Meça as telas que parecem simples", text: "Telas sem medição escondem a desistência. O que não é medido vira suposição." },
+]} />
+
+## Fontes
+
+<IconList compact label="Fontes" items={[
+  { title: "Jared Spool, The $300 Million Button (2009)", href: "https://articles.centercentre.com/three_hund_million_button/" },
+  { title: "Jared Spool, The Back Story for the $300 Million Button (2011)", href: "https://archive.uie.com/brainsparks/2011/10/17/the-back-story-for-the-300-million-button/" },
+  { title: "Jakob Nielsen, Why You Only Need to Test with 5 Users (2000)", href: "https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/" },
+]} />

@@ -116,6 +116,7 @@
   --lh-card: 1.3;
   --lh-read: 1.32;
   --lh-body: 1.6;
+  --lh-read-body: 1.7;   /* artigos longos (.prose) */
   --lh-small: 1.55;
   --fw-light: 300;
   --fw-regular: 400;
@@ -247,6 +248,11 @@
   --avail-dot-gap: 8px;
   --avail-green: #22C55E;
   --measure: 34rem;
+  --toc-w: 24rem;   /* coluna do sumário fixo do artigo */
+  --measure-card: 14rem;   /* largura mínima do texto no cartão do autor, antes de quebrar linha */
+  --tracking-inter: -.01em;      /* títulos em Inter (blog) */
+  --tracking-inter-lg: -.02em;   /* título grande em Inter (blog) */
+  --measure-read: 40rem;   /* coluna de leitura do blog (.prose), ~70 caracteres por linha */
   --measure-wide: 38rem;
   --measure-narrow: 20rem;
   --measure-cta: 30rem;
@@ -258,7 +264,9 @@
   --mega-h: clamp(8rem, 17vw, 16rem);
   --intro-logo: clamp(56px, 6vw, 112px);
   --cover-h: min(70svh, 120vw);        /* capa do case no celular */
-  --cover-h-lg: min(78svh, 50vw);      /* capa do case no desktop */
+  --cover-h-lg: min(78svh, 50vw);
+  --cover-h-blog: min(56svh, 40vw);    /* capa do artigo no desktop: mais baixa que a do case */
+  --cover-h-blog-sm: min(44svh, 70vw); /* capa do artigo no celular */      /* capa do case no desktop */
   --icard-w: min(80vw, 22rem);
   --icard-min-h: clamp(15rem, 38svh, 20rem);
   --fcard-w: min(80vw, 20rem);

@@ -1,0 +1,38 @@
+---
+/** Lista com ícone solto (sem caixa) por item: passos e o que levar. Sem `icon`, o item é só texto; com `href`, vira link com seta. */
+import Icon from '../ui/Icon.astro';
+interface Item { icon?: string; title: string; text?: string; href?: string }
+interface Props { items: Item[]; label?: string; /** fontes e referências: itens juntos, cinza e sem negrito */ compact?: boolean }
+const { items, label, compact = false } = Astro.props;
+---
+
+<ul class:list={['il', compact && 'compact']} aria-label={label}>
+  {items.map((it) => (
+    <li class:list={[!it.icon && 'plain']}>
+      {it.icon && <Icon name={it.icon} class="lead" />}
+      <div class="tx">
+        {it.href
+          ? <a class="t" href={it.href} target="_blank" rel="noopener">{it.title}<Icon name="arrow-up-right" /><span class="sr-only">(abre em nova aba)</span></a>
+          : <p class="t">{it.title}</p>}
+        {it.text && <p class="d">{it.text}</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .il { display: grid; gap: var(--s-5); padding: 0; list-style: none; }
+  .il li { display: grid; grid-template-columns: var(--icon-md) minmax(0, 1fr); gap: var(--s-4); align-items: start; margin: 0; }
+  .il li.plain { grid-template-columns: minmax(0, 1fr); }
+  .il li + li { margin-top: 0; }
+  .il :global(.lead) { width: var(--icon-md); height: var(--icon-md); margin-top: var(--s-1); color: var(--text); stroke-width: var(--icon-stroke-md); }
+  .tx { display: grid; gap: var(--s-1); }
+  .t { margin: 0; font: var(--fw-semibold) var(--fs-md) / var(--lh-snug) var(--font-sub); color: var(--text); text-decoration: none; }
+  a.t { display: inline-flex; align-items: center; gap: var(--s-2); justify-self: start; }
+  a.t :global(.i) { width: var(--icon-xs); height: var(--icon-xs); transition: transform var(--dur-fill) var(--ease-out); }
+  a.t:hover :global(.i) { transform: translate(var(--nudge), calc(var(--nudge) * -1)); }
+  .il.compact { gap: var(--s-3); }
+  .il.compact .t { font-weight: var(--fw-regular); color: var(--text-muted); transition: color var(--dur-hover) var(--ease-out); }
+  .il.compact a.t:hover { color: var(--text); }
+  .d { margin: 0; font: var(--fw-regular) var(--fs-md) / var(--lh-body) var(--font-sub); color: var(--text-muted); }
+</style>

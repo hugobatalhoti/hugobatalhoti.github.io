@@ -1,0 +1,61 @@
+---
+title: "A parte invisível de todo botão"
+description: "A área de toque decide se o dedo acertou. Veja os tamanhos mínimos e como aumentá-la sem mudar o visual."
+date: 2026-12-03
+tags: ["Usabilidade", "Interação", "Mobile", "Acessibilidade"]
+cover: ../../assets/blog/area-de-toque/capa.jpg
+coverAlt: "Ilustração de um botão pequeno com um X dentro de um quadrado tracejado azul bem maior, com um círculo que representa a ponta do dedo"
+video: "https://www.instagram.com/p/DggErV7BjNw/"
+order: 4
+minutes: 4
+---
+import TargetFigure from '../../components/blog/TargetFigure.astro';
+import IconList from '../../components/blog/IconList.astro';
+
+Sabe aquele X de anúncio que você nunca acerta? O X é pequeno, e a área que responde ao dedo é do tamanho dele. Qualquer milímetro fora e você cai no anúncio.
+
+## O que é a área de toque
+
+Todo botão tem uma parte invisível: a **área de toque**. É ela que decide se o toque pegou, e ela não precisa ter o mesmo tamanho do desenho do botão.
+
+Quando a área é pequena, a pessoa erra. Toca de novo, abre o que não queria e ainda acha que a culpa é dela.
+
+## Quanto é o mínimo
+
+As plataformas dão números parecidos, em unidades diferentes:
+
+<TargetFigure />
+
+- **Apple:** a regra geral é uma área de toque de pelo menos **44 × 44 pontos**.
+- **Android:** a ajuda de acessibilidade do Google recomenda largura e altura de pelo menos **48 dp**.
+- **WCAG 2.2:** o critério 2.5.8 (nível AA) pede alvos de pelo menos **24 × 24 pixels CSS**, com exceções, como alvos pequenos que têm espaço suficiente ao redor. O critério 2.5.5 (AAA) sobe esse valor para 44 × 44.
+
+Os números têm uma razão. Estudos do MIT Touch Lab mediram a ponta do dedo adulto em cerca de 8 a 10 mm e a polpa em 10 a 14 mm. Uma área de 44 a 48 unidades fica perto disso.
+
+## Botões colados
+
+O erro piora quando dois botões ficam um ao lado do outro. Imagine uma lista de configurações com **Sair** e **Excluir conta** quase encostados: a área de toque do dedo cobre os dois, e a pessoa pode apagar a conta sem querer.
+
+Por isso as normas também falam de espaço entre os alvos, não só de tamanho.
+
+## Aumentar sem mudar o visual
+
+A boa notícia: a área de toque dá para aumentar **sem mexer no desenho**. A ajuda do Android dá o exemplo: um ícone pode parecer ter 24 × 24 dp, e o espaço ao redor completa uma área de toque de 48 × 48 dp. O botão continua do mesmo tamanho na tela.
+
+## O que isso ensina
+
+<IconList label="O que levar para o seu produto" items={[
+  { icon: "hand", title: "Desenhe a área, não só o ícone", text: "O tamanho visual e o tamanho do toque são duas coisas. Defina os dois." },
+  { icon: "move-horizontal", title: "Dê espaço entre botões", text: "Principalmente quando uma das ações é destrutiva, como excluir." },
+  { icon: "eye-off", title: "O melhor detalhe é o que ninguém vê", text: "Ninguém percebe uma área de toque certa. Todo mundo percebe quando falta." },
+]} />
+
+## Fontes
+
+<IconList compact label="Fontes" items={[
+  { title: "Apple, Human Interface Guidelines: Buttons", href: "https://developer.apple.com/design/human-interface-guidelines/buttons" },
+  { title: "Google, Ajuda de Acessibilidade do Android: tamanho da área de toque", href: "https://support.google.com/accessibility/android/answer/7101858" },
+  { title: "W3C, WCAG 2.2: Target Size (Minimum), critério 2.5.8", href: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html" },
+  { title: "W3C, WCAG 2.2: Target Size (Enhanced), critério 2.5.5", href: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html" },
+  { title: "MIT Touch Lab (2003): estudo das pontas dos dedos humanos", href: "http://touchlab.mit.edu/publications/2003_009.pdf" },
+]} />

@@ -1,0 +1,205 @@
+---
+import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Pic from '../../components/ui/Pic.astro';
+import PostCard from '../../components/blog/PostCard.astro';
+import avatar from '../../assets/hugo-sobre.jpg';
+import { SITE } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
+}
+
+const { post, all } = Astro.props;
+const { Content, headings } = await render(post);
+const d = post.data;
+const toc = headings.filter((h) => h.depth === 2);
+const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const url = new URL(`/blog/${post.id}/`, Astro.site).href;
+const og = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
+
+/* relacionados: mais tags em comum primeiro; empate, o mais recente. Nunca o próprio artigo. */
+const shared = (p: (typeof all)[number]) => p.data.tags.filter((t) => d.tags.includes(t)).length;
+const related = all
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => shared(b) - shared(a) || b.data.date.getTime() - a.data.date.getTime() || b.data.order - a.data.order || a.id.localeCompare(b.id))
+  .slice(0, 3);
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  image: new URL(og.src, Astro.site).href,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  inLanguage: 'pt-BR',
+  keywords: d.tags.join(', '),
+  mainEntityOfPage: url,
+  author: { '@type': 'Person', name: SITE.name, url: new URL('/', Astro.site).href },
+};
+---
+
+<Base
+  lang="pt"
+  title={d.title}
+  description={d.description}
+  altPath={{ pt: `/blog/${post.id}/`, en: '/en/' }}
+  ogType="article"
+  ogImage={og.src}
+  onlyPt
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <article class="art blog-type">
+    <div class="cover"><Pic src={d.cover} alt={d.coverAlt} widths={[640, 960, 1280, 1600, 2160, 2800]} sizes="100vw" priority /></div>
+
+    <header class="head container" data-seq>
+      <a class="btn btn-secondary btn-sm" href="/blog/" id="voltar" data-rv data-clique="voltar_blog"><Icon name="arrow-left" /><span>Todos os artigos</span></a>
+      <span class="chip tagc" data-rv>{d.tags[0]}</span>
+      <h1 class="display" data-rv>{d.title}</h1>
+      <p class="sub" data-rv>{d.description}</p>
+      <dl class="meta" data-rv>
+        <div><dt><span class="ibox"><Icon name="calendar" /></span><span class="lbl">Publicado em</span></dt><dd><time datetime={d.date.toISOString()}>{fmt.format(d.date)}</time></dd></div>
+        <div><dt><span class="ibox"><Icon name="clock" /></span><span class="lbl">Leitura</span></dt><dd>{d.minutes} minutos</dd></div>
+        <div><dt><span class="ibox"><Icon name="user" /></span><span class="lbl">Por</span></dt><dd>{SITE.name}</dd></div>
+      </dl>
+    </header>
+
+    <div class="cols container">
+      <div class="main">
+        <div class="prose"><Content /></div>
+        <!-- "Voltar" segue a origem da pessoa: veio da home, volta para a seção Blog da home; veio da lista, volta para a lista.
+         Entre artigos ("Leia também") a origem anterior é mantida. Acesso direto ou de fora usa a lista. -->
+        <script is:inline>
+          (function () {
+            var key = "blog-origem", ref = "";
+            try { var u = new URL(document.referrer); if (u.origin === location.origin) ref = u.pathname; } catch (e) {}
+            var from = null;
+            try { from = sessionStorage.getItem(key); } catch (e) {}
+            if (ref === "/" || ref === "") { from = ref === "/" ? "home" : null; }
+            else if (ref === "/blog/") { from = "blog"; }
+            else if (ref.indexOf("/blog/") !== 0) { from = null; }
+            try { from ? sessionStorage.setItem(key, from) : sessionStorage.removeItem(key); } catch (e) {}
+            var a = document.getElementById("voltar");
+            if (a && from === "home") {
+              a.setAttribute("href", "/#blog");
+              a.setAttribute("data-clique", "voltar_home");
+              var l = a.querySelector("span"); if (l) l.textContent = "Voltar ao início";
+            }
+          })();
+        </script>
+        <!-- cada bloco do texto entra ao rolar, como na home (roda antes do main.ts, que lê os [data-rv]) -->
+        <script is:inline>document.querySelectorAll(".prose > *").forEach(function (el) { el.setAttribute("data-rv", ""); });</script>
+
+        <aside class="author" data-rv>
+          <div class="av"><Pic src={avatar} alt="" widths={[160, 320]} sizes="4rem" position="50% 30%" /></div>
+          <div class="tx">
+            <strong>{SITE.name}</strong>
+            <p>UI/UX designer freelancer. Mostro detalhes de usabilidade como esse no Instagram.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href={SITE.instagram.url} target="_blank" rel="noopener" data-clique="blog_seguir_instagram"><Icon name="instagram" /><span>Seguir</span><span class="sr-only">(abre em nova aba)</span></a>
+        </aside>
+      </div>
+
+      <aside class="side">
+        <nav class="toc" aria-label="Neste artigo" data-toc data-rv>
+          <p class="st">Neste artigo</p>
+          <ul>
+            {toc.map((h) => <li><a href={`#${h.slug}`} data-clique="blog_sumario">{h.text}</a></li>)}
+          </ul>
+        </nav>
+        {d.video && (
+          <a class="vid" data-rv href={d.video} target="_blank" rel="noopener" data-clique={`blog_video_${post.id}`}>
+            <Icon name="instagram" class="vi" />
+            <span class="vt"><strong>Veja em vídeo</strong><span>A versão de 1 minuto, no Instagram</span></span>
+            <Icon name="arrow-up-right" class="go" /><span class="sr-only">(abre em nova aba)</span>
+          </a>
+        )}
+      </aside>
+    </div>
+
+    {related.length > 0 && (
+      <section class="rel container" aria-labelledby="rel-h" data-rv>
+        <h2 id="rel-h">Leia também</h2>
+        <ul class="grid">
+          {related.map((p) => <li><PostCard post={p} /></li>)}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>
+
+<script>
+  /* sumário: destaca a seção que está na tela */
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc] a'));
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean) as HTMLElement[];
+  const mark = (id: string) => links.forEach((a) => (decodeURIComponent(a.hash.slice(1)) === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  if (targets.length) {
+    mark(targets[0].id);
+    const io = new IntersectionObserver(
+      (es) => { const e = es.filter((x) => x.isIntersecting).at(-1); if (e) mark(e.target.id); },
+      { rootMargin: '-15% 0px -75% 0px' },
+    );
+    targets.forEach((t) => io.observe(t));
+  }
+</script>
+
+<style>
+  /* capa de ponta a ponta, encostada no topo (o header flutua por cima), como nos cases */
+  .cover { position: relative; height: var(--cover-h-blog-sm); background: var(--media-bg); overflow: hidden; }
+  .cover :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  .head { display: grid; gap: var(--s-4); justify-items: start; padding: var(--s-6) 0 0; }
+  .head .tagc { margin-top: var(--s-3); }
+  h1 { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); }
+  .head .sub { max-width: none; }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-7); margin: var(--s-4) 0 0; width: 100%; padding-top: var(--s-5); border-top: var(--border-w) solid var(--border); }
+  /* ícone com moldura na altura das duas linhas (rótulo + valor), centralizado com elas: igual ao topo dos cases */
+  .meta > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); row-gap: var(--s-1); align-items: center; }
+  dt { display: contents; }
+  .meta .ibox { grid-row: 1 / 3; }
+  .meta .ibox :global(.i) { width: var(--icon-sm); height: var(--icon-sm); color: var(--text); }
+  .lbl { grid-column: 2; align-self: end; font: var(--fw-regular) var(--fs-xs) / var(--lh-snug) var(--font-sub); color: var(--text-subtle); }
+  dd { grid-column: 2; align-self: start; margin: 0; font: var(--fw-medium) var(--fs-sm) / var(--lh-card) var(--font-sub); color: var(--text); }
+
+  .cols { display: grid; gap: var(--s-7); margin-top: var(--s-9); }
+  .main { display: grid; gap: var(--s-9); min-width: 0; }
+  .side { display: grid; gap: var(--s-5); align-content: start; }
+  .toc { display: none; }  /* no celular o sumário some: o artigo é curto */
+  .st { margin: 0 0 var(--s-3); font: var(--fw-semibold) var(--fs-sm) / 1 var(--font-sub); color: var(--text); }
+  .toc ul { display: grid; }
+  .toc a { display: block; padding: var(--s-2) 0 var(--s-2) var(--s-4); border-left: calc(var(--border-w) * 2) solid var(--border); font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out); }
+  .toc a:hover { color: var(--text); }
+  .toc a[aria-current] { color: var(--text); border-left-color: var(--text); }
+  .vid :global(.vi) { width: var(--icon-md); height: var(--icon-md); color: var(--text); }
+  .vid { display: grid; grid-template-columns: var(--icon-md) minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-3); border: var(--border-w) solid var(--border); border-radius: var(--r-lg); transition: border-color var(--dur-hover) var(--ease-out); }
+  .vid:hover { border-color: var(--border-strong); }
+  .vt { display: grid; gap: var(--s-1); }
+  .vt strong { font: var(--fw-semibold) var(--fs-sm) / var(--lh-snug) var(--font-sub); color: var(--text); }
+  .vt span { font: var(--fw-regular) var(--fs-xs) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+  .vid :global(.go) { width: var(--icon-sm); height: var(--icon-sm); color: var(--text-muted); transition: transform var(--dur-fill) var(--ease-out); }
+  .vid:hover :global(.go) { transform: translate(var(--nudge), calc(var(--nudge) * -1)); color: var(--text); }
+
+  .author { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); max-width: var(--measure-read); padding: var(--s-5); border: var(--border-w) solid var(--border); border-radius: var(--r-xl); background: var(--bg-elev); }
+  .author .av { flex: none; width: var(--s-9); height: var(--s-9); overflow: hidden; border-radius: var(--r-pill); }
+  .author .av :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .author .tx { flex: 1 1 var(--measure-card); display: grid; gap: var(--s-1); }
+  .author strong { font: var(--fw-semibold) var(--fs-md) / var(--lh-snug) var(--font-sub); color: var(--text); }
+  .author p { font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+
+  .rel { display: grid; gap: var(--s-5); margin-top: var(--s-10); }
+  .rel h2 { font: var(--fw-semibold) var(--fs-xl) / var(--lh-heading) var(--font-sub); letter-spacing: var(--tracking-inter); color: var(--text); }
+  .grid { display: grid; gap: var(--s-2); grid-template-columns: minmax(0, 1fr); }
+  .art { padding-bottom: var(--s-9); }
+  @media (min-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) {
+    .cover { height: var(--cover-h-blog); }
+    .cols { grid-template-columns: minmax(0, 1fr) var(--toc-w); gap: var(--s-8); align-items: start; }
+    .toc { display: block; }
+    .side { position: sticky; top: calc(var(--header-h) + var(--s-5)); }
+  }
+  @media (min-width: 1400px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

@@ -20,8 +20,12 @@ interface Props {
   altPath: { pt: string; en: string };
   intro?: boolean;
   ogImage?: string;
+  /** artigos usam "article" */
+  ogType?: 'website' | 'article';
+  /** página que existe só em PT (blog): sem alternativa hreflang */
+  onlyPt?: boolean;
 }
-const { lang, title, description, altPath, intro = false, ogImage } = Astro.props;
+const { lang, title, description, altPath, intro = false, ogImage, ogType = 'website', onlyPt = false } = Astro.props;
 const d = t(lang);
 const pageTitle = title ? `${title} · Hugo Batalhoti` : d.meta.title;
 const desc = description ?? d.meta.description;
@@ -69,15 +73,16 @@ const preload = woff.find((f) => f.weight === '600' || f.weight.includes(' ')) ?
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="pt-BR" href={new URL(altPath.pt, site).href} />
-    <link rel="alternate" hreflang="en" href={new URL(altPath.en, site).href} />
-    <link rel="alternate" hreflang="x-default" href={new URL(altPath.pt, site).href} />
-    <meta property="og:type" content="website" />
+    {!onlyPt && <link rel="alternate" hreflang="pt-BR" href={new URL(altPath.pt, site).href} />}
+    {!onlyPt && <link rel="alternate" hreflang="en" href={new URL(altPath.en, site).href} />}
+    {!onlyPt && <link rel="alternate" hreflang="x-default" href={new URL(altPath.pt, site).href} />}
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={d.meta.locale} />
     <meta property="og:image" content={new URL(ogImage ?? '/og.jpg', site).href} />
+    <slot name="head" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0B0B0B" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#F2F1ED" media="(prefers-color-scheme: light)" />

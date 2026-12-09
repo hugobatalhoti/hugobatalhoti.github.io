@@ -1,0 +1,65 @@
+---
+title: "Cadastro antes da hora"
+description: "Pedir uma conta antes de mostrar o app faz muita gente desistir. Veja o que pedir primeiro e quando."
+date: 2026-11-30
+tags: ["Pesquisa", "Onboarding", "Cadastro"]
+cover: ../../assets/blog/cadastro-antes-da-hora/capa.jpg
+coverAlt: "Ilustração de duas telas de celular: uma com um formulário longo de cadastro e outra com o app aberto e um botão azul de criar conta numa folha inferior"
+video: "https://www.instagram.com/p/DgYQSA-BsUQ/"
+order: 3
+minutes: 4
+---
+import FlowRow from '../../components/blog/FlowRow.astro';
+import Stats from '../../components/blog/Stats.astro';
+import IconList from '../../components/blog/IconList.astro';
+
+Abrir um app e dar de cara com "crie sua conta" é como entrar numa loja e o vendedor pedir seu CPF na porta. A pessoa ainda não sabe se o produto serve para ela e já recebe a primeira tarefa.
+
+## O problema
+
+Muitos apps abrem direto num formulário: nome, e-mail, telefone, senha e confirmação de senha. Nada do que está por trás dele pode ser visto.
+
+A pessoa está **dando os dados no escuro**. Muita gente fecha o app aqui, e não porque não queria o produto: ela só ainda não viu motivo para ficar.
+
+O Nielsen Norman Group chama isso de *login wall*, a página que pede para entrar ou se cadastrar antes de qualquer coisa. Nos testes deles, raramente apareceu algo que irritasse mais os usuários, e o motivo é simples: o pedido tem custo alto e vem antes de a pessoa receber qualquer valor.
+
+<Stats items={[
+  { value: "18%", label: "dos compradores que abandonaram o carrinho disseram que o site queria que criassem uma conta" },
+]} caption="Pesquisa da Baymard Institute com compradores online dos EUA (atualização de 2026). É uma de várias razões listadas, e o dado é de e-commerce, não de apps em geral." />
+
+## Primeiro o valor
+
+O melhor caminho é deixar a pessoa ver antes. Navegar, ver exemplos, simular, entender o que o app faz. Quando ela já percebeu o benefício, criar a conta deixa de ser uma barreira e passa a ser um preço pequeno.
+
+<FlowRow rows={[
+  { label: "Cadastro na porta", steps: ["Abrir o app", "Criar conta", "Ver o app"], hl: 1 },
+  { label: "Primeiro o valor", steps: ["Abrir o app", "Navegar e simular", "Criar conta para salvar"], hl: 2 },
+]} />
+
+## A hora certa de pedir
+
+Peça a conta no momento em que ela passa a ser necessária: **para salvar, para comprar, para enviar**. Num app de simulação, por exemplo, a pessoa simula um valor e, ao tocar em "Salvar simulação", aparece o pedido: "Crie sua conta para salvar".
+
+Aí o pedido faz sentido. Ela sabe por que está se cadastrando, e o cadastro vira o próximo passo da experiência, não um obstáculo.
+
+## E em app financeiro?
+
+Há casos em que a identificação é obrigatória, e ver o app antes não substitui isso. Instituições financeiras reguladas precisam seguir procedimentos de identificação e qualificação do cliente, como os previstos na Circular 3.978/2020 do Banco Central.
+
+O ponto do design é outro: separar o que a pessoa pode ver sem conta (explorar, simular, entender) do que exige verificação (movimentar dinheiro). A verificação vem, só que na hora certa.
+
+## O que isso ensina
+
+<IconList label="O que levar para o seu produto" items={[
+  { icon: "eye", title: "Mostre antes de pedir", text: "Deixe a pessoa navegar, ver exemplos e simular antes de criar a conta." },
+  { icon: "clock", title: "Peça no momento da necessidade", text: "Salvar, comprar e enviar são pontos naturais para pedir o cadastro." },
+  { icon: "shield-check", title: "Verifique quando for obrigatório", text: "Em produtos financeiros, a identificação continua necessária antes de movimentar dinheiro." },
+]} />
+
+## Fontes
+
+<IconList compact label="Fontes" items={[
+  { title: "Nielsen Norman Group, Login Walls Stop Users in Their Tracks", href: "https://www.nngroup.com/articles/login-walls/" },
+  { title: "Baymard Institute, Cart Abandonment Rate Statistics (2026)", href: "https://baymard.com/blog/cart-abandonment-rate" },
+  { title: "Banco Central do Brasil, Circular nº 3.978/2020", href: "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50905/Circ_3978_v6_P.pdf" },
+]} />

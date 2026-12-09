@@ -1,0 +1,79 @@
+---
+title: "O triângulo invisível dos menus"
+description: "Quando você leva o mouse até o submenu, a mão faz uma curva e o menu acha que você mudou de ideia. Entenda o triângulo que resolve isso."
+date: 2026-11-26
+tags: ["Usabilidade", "Menus", "Interação"]
+cover: ../../assets/blog/triangulo-invisivel/capa.jpg
+coverAlt: "Ilustração de um menu com quatro categorias, uma lista ao lado e um triângulo azul que sai do cursor até os cantos da lista"
+video: "https://www.instagram.com/p/DgNPmbBhGb0/"
+order: 1
+minutes: 4
+---
+import Photo from '../../components/blog/Photo.astro';
+import Person from '../../components/blog/Person.astro';
+import ArmFigure from '../../components/blog/ArmFigure.astro';
+import IconList from '../../components/blog/IconList.astro';
+import menu from '../../assets/blog/triangulo-invisivel/menu-triangulo.jpg';
+import tog from '../../assets/blog/triangulo-invisivel/tognazzini.jpg';
+import kamens from '../../assets/blog/triangulo-invisivel/kamens.jpg';
+
+Todo menu de site grande tem um triângulo invisível, e ele existe por causa do seu cotovelo. É um detalhe que ninguém vê e ninguém elogia, mas sem ele o menu parece quebrado.
+
+## O problema
+
+Pense num menu de categorias de loja. Você passa o mouse sobre **Casa** e abre uma lista ao lado. Para chegar nela, a mão não vai reto para a direita. Ela vai na **diagonal**, que é o caminho mais curto.
+
+No meio da diagonal, o cursor passa por cima de **Moda**. O menu entende que você mudou de ideia e troca a lista na sua frente.
+
+O efeito é pior do que parece: a pessoa erra, acha que a culpa é dela e pode desistir de achar o que veio procurar.
+
+## Já era conhecido nos anos 80
+
+Quem explicou melhor foi **Bruce Tognazzini**, que liderou o grupo de interface da Apple. Ele escreveu que quem desenhou os primeiros menus hierárquicos parecia ter o antebraço preso num trilho, capaz de se mover só na horizontal. A gente tem cotovelo, e a mão faz um arco.
+
+<Person src={tog} name="Bruce Tognazzini" role="Designer de interface, Apple (anos 80)" credit="Foto: Nielsen Norman Group" href="https://www.nngroup.com/people/bruce-tognazzini/" />
+
+<ArmFigure />
+
+Tognazzini conta que, ao especificar os menus do Mac em meados dos anos 80, definiu uma zona de tolerância em forma de sinal de menor (`<`): quanto mais perto do submenu, maior o desvio permitido. É a mesma ideia do triângulo, quase trinta anos antes de ele se popularizar na web.
+
+## A primeira solução
+
+Durante muito tempo, o jeito comum de resolver foi fazer o menu **esperar uma fração de segundo** antes de trocar de categoria. Funciona, mas deixa tudo mais lento, inclusive quando a pessoa só quer passar de uma categoria para outra.
+
+## O truque do triângulo
+
+Em 2013, o desenvolvedor **Ben Kamens** reparou que o menu de departamentos da Amazon trocava de categoria na hora e, mesmo assim, não fugia do mouse. Ele analisou o comportamento e explicou o mecanismo.
+
+<Person src={kamens} name="Ben Kamens" role="Desenvolvedor, autor da análise do menu da Amazon (2013)" credit="Foto: perfil público no GitHub" href="http://bjk5.com/post/44698559168/breaking-down-amazons-mega-dropdown" />
+
+<IconList label="Como o triângulo funciona" items={[
+  { icon: "triangle", title: "Imagine o triângulo", text: "A cada posição do cursor, ele vai do cursor até os cantos de cima e de baixo da lista ao lado." },
+  { icon: "timer", title: "Dentro dele, o menu espera", text: "Se o próximo movimento cai dentro, a pessoa provavelmente está indo para a lista. A lista atual continua aberta." },
+  { icon: "zap", title: "Fora dele, o menu troca na hora", text: "Se o cursor sai do triângulo, a pessoa quer outra categoria. A troca é instantânea." },
+]} />
+
+<Photo src={menu} ratio="9 / 5" alt="Menu de categorias com um triângulo azul translúcido do cursor até os cantos da lista" caption="O triângulo do cursor até os cantos da lista. Enquanto a mão anda dentro dele, o menu espera." credit="Imagem: animação do vídeo" />
+
+O menu fica **rápido quando você quer trocar** e **paciente quando você está indo** para a lista. Kamens transformou a ideia num plugin de jQuery, o jQuery-menu-aim.
+
+## E por que não só no clique?
+
+É uma pergunta que apareceu nos comentários do vídeo, e é válida. Menu que abre no clique evita o problema por completo e funciona melhor no celular, onde não existe hover.
+
+O menu aberto por hover continua comum em sites com muitas categorias, porque deixa a pessoa explorar sem clicar a cada tentativa. Se você escolher esse caminho, o triângulo (ou algo equivalente) deixa de ser opcional. Hoje bibliotecas como o Floating UI trazem isso pronto, com o nome de "safe polygon".
+
+## O que isso ensina
+
+<IconList label="O que levar para o seu produto" items={[
+  { icon: "hand", title: "Teste com a mão, não com o olho", text: "Um protótipo que parece certo no Figma pode falhar quando alguém atravessa o menu na diagonal." },
+  { icon: "scale", title: "Submenu por hover precisa de tolerância", text: "Delay fixo, triângulo ou clique: escolha de propósito." },
+  { icon: "eye-off", title: "O melhor detalhe é o que ninguém percebe", text: "Se a pessoa nunca pensa no menu, ele está funcionando." },
+]} />
+
+## Fontes
+
+<IconList compact label="Fontes" items={[
+  { title: "Bruce Tognazzini, A Quiz Designed to Give You Fitts (Ask Tog)", href: "https://asktog.com/columns/022DesignedToGiveFitts.html" },
+  { title: "Ben Kamens, Breaking down Amazon's mega dropdown (2013)", href: "http://bjk5.com/post/44698559168/breaking-down-amazons-mega-dropdown" },
+]} />

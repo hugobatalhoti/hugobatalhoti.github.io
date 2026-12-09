@@ -1,0 +1,30 @@
+---
+/** Card de artigo: capa, categoria, data e título. Usado na lista do blog, nos relacionados e (depois) na home. */
+import type { CollectionEntry } from 'astro:content';
+import Pic from '../ui/Pic.astro';
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const d = post.data;
+const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<a class="card" href={`/blog/${post.id}/`} data-clique={`blog_card_${post.id}`}>
+  <div class="cv"><Pic src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 960px) 28rem, (min-width: 640px) 45vw, 90vw" /></div>
+  <div class="bd">
+    <span class="chip">{d.tags[0]}</span>
+    <h3>{d.title}</h3>
+    <p class="meta"><time datetime={d.date.toISOString()}>{fmt.format(d.date)}</time> · {d.minutes} min de leitura</p>
+  </div>
+</a>
+
+<style>
+  .card { display: grid; gap: var(--s-4); align-content: start; height: 100%; padding: var(--s-2) var(--s-2) var(--s-5); border: var(--border-w) solid var(--border); border-radius: var(--r-xl); background: var(--bg-elev); transition: border-color var(--dur-hover) var(--ease-out); }
+  .card:hover { border-color: var(--border-strong); }
+  .cv { aspect-ratio: 5 / 2; overflow: hidden; border-radius: var(--r-lg); background: var(--bg-elev-2); }
+  .cv :global(img) { width: 100%; height: 100%; object-fit: cover; scale: 1.2; transition: scale var(--dur-fill) var(--ease-out); }
+  .card:hover .cv :global(img) { scale: 1.25; }
+  .bd { display: grid; gap: var(--s-3); justify-items: start; padding-inline: var(--s-3); }
+  h3 { font: var(--fw-semibold) var(--fs-lg) / var(--lh-heading) var(--font-display); color: var(--text); text-wrap: balance; }
+  .meta { font: var(--fw-regular) var(--fs-xs) / 1 var(--font-text); color: var(--text-subtle); }
+  @media (prefers-reduced-motion: reduce) { .card:hover .cv :global(img) { scale: 1.2; } }
+</style>

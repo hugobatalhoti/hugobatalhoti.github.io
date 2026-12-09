@@ -1,0 +1,54 @@
+---
+/** Figura do artigo dos estados da tela: a mesma tela de pagamento em Carregando, Falhou e Pago (textos de exemplo). */
+---
+
+<figure class="sf">
+  <div class="trio">
+    <div class="side">
+      <span class="chip">Carregando</span>
+      <div class="card" aria-hidden="true">
+        <span class="ic spin"></span>
+        <span class="tt">Enviando seu Pix.</span>
+        <span class="tx">Não feche o app.</span>
+        <span class="b off">Pagando…</span>
+      </div>
+    </div>
+    <div class="side">
+      <span class="chip">Falhou</span>
+      <div class="card" aria-hidden="true">
+        <span class="ic bad">!</span>
+        <span class="tt">Não conseguimos concluir o pagamento.</span>
+        <span class="tx">Nada foi cobrado.</span>
+        <span class="b on">Tentar de novo</span>
+      </div>
+    </div>
+    <div class="side">
+      <span class="chip">Pago</span>
+      <div class="card" aria-hidden="true">
+        <span class="ic ok">✓</span>
+        <span class="tt">Pagamento confirmado.</span>
+        <span class="tx">O comprovante já está no seu histórico.</span>
+        <span class="b sec">Ver comprovante</span>
+      </div>
+    </div>
+  </div>
+  <figcaption>A mesma tela de pagamento em três estados. Mensagens de exemplo, redesenhadas para este artigo.</figcaption>
+</figure>
+
+<style>
+  .trio { display: grid; gap: var(--s-4); }
+  .side { display: grid; grid-template-rows: auto 1fr; gap: var(--s-3); justify-items: start; }
+  .card { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); padding: var(--s-5); border: var(--border-w) solid var(--border); border-radius: var(--r-lg); background: var(--bg-elev); }
+  .ic { display: grid; place-items: center; width: var(--s-8); height: var(--s-8); margin-bottom: var(--s-2); border-radius: var(--r-pill); border: calc(var(--border-w) * 2) solid var(--border-strong); font: var(--fw-semibold) var(--fs-lg) / 1 var(--font-sub); color: var(--text); }
+  .spin { border-top-color: var(--text); }
+  .bad { border-color: var(--text-muted); }
+  .ok { background: var(--text); border-color: var(--text); color: var(--text-inverse); }
+  .tt { font: var(--fw-semibold) var(--fs-sm) / var(--lh-snug) var(--font-sub); color: var(--text); }
+  .tx { margin-bottom: var(--s-5); font: var(--fw-regular) var(--fs-xs) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+  .b { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--control-sm); margin-top: auto; padding: 0 var(--s-4); border-radius: var(--r-pill); font: var(--fw-medium) var(--fs-xs) / 1 var(--font-sub); }
+  .b.on { background: var(--text); color: var(--text-inverse); }
+  .b.off { border: var(--border-w) solid var(--border-strong); color: var(--text-subtle); }
+  .b.sec { border: var(--border-w) solid var(--border-strong); color: var(--text); }
+  figcaption { margin-top: var(--s-4); font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+  @media (min-width: 640px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

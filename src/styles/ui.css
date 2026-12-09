@@ -174,3 +174,30 @@
 .th-l { display: none !important; }
 html[data-mode="light"] .th-d { display: none !important; }
 html[data-mode="light"] .th-l { display: contents !important; }
+
+/* ---------- BLOG: só Inter ----------
+   Dentro de .blog-type toda fonte do site vira Inter (títulos, botões, pílulas, texto).
+   A hierarquia vem do peso (300 / 400 / 600) e da cor (branco / cinza), não da família. */
+.blog-type { --font-display: var(--font-sub); --font-text: var(--font-sub); font-family: var(--font-sub); }
+.blog-type .display { font-stretch: 100%; letter-spacing: var(--tracking-inter-lg); }
+
+/* ---------- TEXTO DE LEITURA (artigos do blog) ----------
+   Primeiro parágrafo: light, branco, maior. Texto corrido: regular, cinza. Destaques e títulos: semibold, branco.
+   Seções separadas por uma linha fina e bastante espaço. */
+.prose { max-width: var(--measure-read); font: var(--fw-regular) var(--fs-md) / var(--lh-read-body) var(--font-sub); color: var(--text-muted); }
+.prose > * + * { margin-top: var(--s-4); }
+.prose > :where(figure, aside, .il) { margin-block: var(--s-7); }  /* blocos (foto, pessoa, lista) respiram: 48px em cima e embaixo */
+.prose > p:first-child { font-size: var(--fs-xl); font-weight: var(--fw-light); line-height: var(--lh-card); color: var(--text); }
+.prose strong { font-weight: var(--fw-semibold); color: var(--text); }
+.prose h2 { margin-top: var(--s-8); padding-top: var(--s-8); border-top: var(--border-w) solid var(--border); font: var(--fw-semibold) var(--fs-xl) / var(--lh-heading) var(--font-sub); letter-spacing: var(--tracking-inter); color: var(--text); text-wrap: balance; scroll-margin-top: calc(var(--header-h) + var(--s-5)); }
+.prose > h2 + * { margin-top: var(--s-5); }  /* todo título → conteúdo: o mesmo espaço (20px), seja texto ou lista */
+.prose p, .prose li { text-wrap: pretty; }
+.prose ul, .prose ol { padding-left: var(--s-5); }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li::marker { color: var(--text-subtle); }
+.prose li + li { margin-top: var(--s-2); }
+.prose a { color: var(--text); text-decoration: underline; text-underline-offset: var(--s-1); text-decoration-color: var(--border-strong); transition: text-decoration-color var(--dur-hover) var(--ease-out); }
+.prose a:hover { text-decoration-color: currentColor; }
+.prose code { padding: 0 var(--s-1); border-radius: var(--r-xs); background: var(--bg-elev-2); color: var(--text); font-size: var(--fs-sm); }
+.prose blockquote { padding-left: var(--s-4); border-left: calc(var(--border-w) * 2) solid var(--border-strong); }

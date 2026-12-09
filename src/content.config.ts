@@ -145,4 +145,28 @@ const caseCopy = defineCollection({
   }),
 });
 
-export const collections = { cases, caseCopy };
+/** Artigos do blog (só PT): src/content/blog/<slug>.mdx. Cada artigo nasce de um vídeo do Instagram. */
+const blog = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/blog' }),
+  schema: ({ image }) => z.object({
+    title: z.string(),
+    /** capa (16:10 a 2:1): aparece no topo do artigo, nos cards da lista e na home */
+    cover: image(),
+    coverAlt: z.string(),
+    /** a primeira tag é a categoria mostrada na pílula; as outras ligam artigos relacionados */
+    tags: z.array(z.string()).min(1),
+    /** meta description e resumo na lista: uma ou duas frases */
+    description: z.string(),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    /** desempate quando a data é a mesma: maior primeiro (ordem dos vídeos) */
+    order: z.number().default(0),
+    draft: z.boolean().default(false),
+    /** vídeo de origem (Instagram) */
+    video: z.string().url().optional(),
+    /** minutos de leitura, contado no texto pronto */
+    minutes: z.number(),
+  }),
+});
+
+export const collections = { cases, caseCopy, blog };

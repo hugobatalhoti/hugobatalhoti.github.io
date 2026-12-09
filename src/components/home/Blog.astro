@@ -1,0 +1,45 @@
+---
+/** Últimos artigos na home (só PT): 6 cards (2 linhas de 3 no desktop, 2 colunas no tablet, 1 no celular), com "Ver todos" levando a /blog. */
+import { getCollection } from 'astro:content';
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import SplitText from '../ui/SplitText.astro';
+import PostCard from '../blog/PostCard.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const all = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.data.order - a.data.order || a.id.localeCompare(b.id));
+const latest = all.slice(0, 6);
+---
+
+{lang === 'pt' && latest.length > 0 && (
+  <section class="sec" id="blog" aria-labelledby="blogH">
+    <div class="container blog-home">
+      <div class="top" data-seq>
+        <div class="sec-head">
+          <div data-rv><Tag icon="book-open" text="Blog" /></div>
+          <SplitText text="Detalhes de design que ninguém vê" id="blogH" />
+          <p data-rv>Usabilidade, interface e pesquisa aplicadas ao design de produto.</p>
+        </div>
+        <a class="btn btn-secondary" href="/blog/" data-rv data-clique="home_ver_todos_artigos"><span>Ver todos os artigos</span><Icon name="arrow-right" class="i-go" /></a>
+      </div>
+      <ul class="grid blog-type" data-rv>
+        {latest.map((p) => <li><PostCard post={p} /></li>)}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .blog-home { display: grid; gap: var(--s-6); }
+  .top { display: grid; gap: var(--s-5); justify-items: start; align-items: end; }
+  .top .sec-head { margin-bottom: 0; }
+  .top .sec-head :global(p) { max-width: none; }
+  .grid { display: grid; gap: var(--s-2); grid-template-columns: minmax(0, 1fr); }  /* 8px entre os cards */
+  @media (min-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .top { grid-template-columns: minmax(0, 1fr) auto; } }
+  @media (min-width: 1400px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

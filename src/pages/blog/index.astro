@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PostCard from '../../components/blog/PostCard.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.data.order - a.data.order || a.id.localeCompare(b.id));
+const cats = [...new Set(posts.map((p) => p.data.tags[0]))];
+---
+
+<Base
+  lang="pt"
+  title="Blog"
+  description="Artigos de Hugo Batalhoti sobre UI/UX: detalhes de usabilidade que ninguém vê e decisões de design de produto."
+  altPath={{ pt: '/blog/', en: '/en/' }}
+  onlyPt
+>
+  <section class="sec container blog blog-type">
+    <a class="btn btn-secondary btn-sm back" href="/" data-clique="blog_voltar_inicio"><Icon name="arrow-left" /><span>Voltar ao início</span></a>
+    <header class="sec-head">
+      <span class="tag"><Icon name="book-open" /><span>Blog</span></span>
+      <h1 class="display">Detalhes de design que ninguém vê</h1>
+      <p>Usabilidade, interface e pesquisa aplicadas ao design de produto.</p>
+    </header>
+    <div class="bar" data-rv>
+      <div class="filters" role="group" aria-label="Filtrar por categoria">
+        <button type="button" class="f" data-cat="" aria-pressed="true"><span>Todos</span></button>
+        {cats.map((c) => <button type="button" class="f" data-cat={c} aria-pressed="false"><span>{c}</span></button>)}
+      </div>
+      <button type="button" class="f sort" data-sort="desc" aria-label="Ordenar por data: mais recentes primeiro"><span>Data de postagem</span><Icon name="arrow-down" class="arw" /></button>
+    </div>
+    <ul class="grid" id="posts">
+      {posts.map((p) => <li data-cat={p.data.tags[0]} data-t={p.data.date.getTime()}><PostCard post={p} /></li>)}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  const list = document.getElementById('posts')!;
+  const items = [...list.querySelectorAll<HTMLLIElement>('li')];
+  const wrap = document.querySelector<HTMLElement>('.filters')!;
+  const filters = [...wrap.querySelectorAll<HTMLButtonElement>('.f')];
+  const sort = document.querySelector<HTMLButtonElement>('.sort')!;
+  let cat = '';
+  let dir = 'desc';
+  const current = () => wrap.querySelector<HTMLButtonElement>('[aria-pressed="true"]')!;
+  // clip-path "recolhido" de cada lado: o preenchimento nasce e some pela borda voltada ao destino
+  const FROM_LEFT = 'inset(0 100% 0 0 round var(--r-pill))';
+  const TO_RIGHT = 'inset(0 0 0 100% round var(--r-pill))';
+  function render() {
+    const ordered = [...items].sort((a, b) => (dir === 'desc' ? 1 : -1) * (Number(b.dataset.t) - Number(a.dataset.t)));
+    let n = 0;
+    ordered.forEach((li) => {
+      li.hidden = cat !== '' && li.dataset.cat !== cat;
+      list.append(li);
+      li.classList.remove('pop');
+      if (!li.hidden) { li.style.setProperty('--i', String(n++)); void li.offsetWidth; li.classList.add('pop'); }
+    });
+  }
+  filters.forEach((b) => b.addEventListener('click', () => {
+    const old = current();
+    if (b === old) return;
+    const right = filters.indexOf(b) > filters.indexOf(old);
+    // o novo enche vindo do lado de onde o branco chega; o antigo se esvazia indo para o lado do destino
+    b.style.setProperty('--hide', right ? FROM_LEFT : TO_RIGHT);
+    old.style.setProperty('--hide', right ? TO_RIGHT : FROM_LEFT);
+    void b.offsetWidth;
+    cat = b.dataset.cat ?? '';
+    filters.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  }));
+  sort.addEventListener('click', () => {
+    dir = dir === 'desc' ? 'asc' : 'desc';
+    sort.dataset.sort = dir;
+    sort.setAttribute('aria-label', dir === 'desc' ? 'Ordenar por data: mais recentes primeiro' : 'Ordenar por data: mais antigos primeiro');
+    render();
+  });
+</script>
+
+<style>
+  .blog { padding-top: calc(var(--header-h) + var(--s-8)); min-height: 80svh; }
+  h1 { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); }
+  .sec-head :global(p) { max-width: none; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-6); }
+  /* o branco enche dentro de cada botão, sem passar pelo espaço entre eles */
+  .filters { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .f { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); height: var(--pill-h); padding: 0 var(--s-3); border: var(--border-w) solid var(--border-strong); border-radius: var(--r-pill); background: transparent; color: var(--text-muted); font: var(--fw-medium) var(--fs-sm) / 1 var(--font-sub); cursor: pointer; transition: color var(--dur-fill) var(--ease-out), border-color var(--dur-fill) var(--ease-out); }
+  .f::before { content: ''; position: absolute; inset: calc(var(--border-w) * -1); border-radius: inherit; background: var(--text); clip-path: var(--hide, inset(0 100% 0 0 round var(--r-pill))); transition: clip-path var(--dur-fill) var(--ease-out); }
+  .f > :global(*) { position: relative; }
+  .f:hover { color: var(--text); border-color: var(--text-subtle); }
+  .f[aria-pressed='true'] { border-color: transparent; color: var(--text-inverse); }
+  .f[aria-pressed='true']::before { clip-path: inset(0 0 0 0 round var(--r-pill)); }
+  .sort { color: var(--text); }
+  .sort :global(.arw) { transition: rotate var(--dur-fill) var(--ease-out); }
+  .sort[data-sort='asc'] :global(.arw) { rotate: 180deg; }
+  .back { margin-bottom: var(--s-6); }
+  .grid > li.pop { animation: pop var(--dur-fill) var(--ease-out) calc(var(--i) * var(--stagger)) backwards; }
+  @keyframes pop { from { opacity: 0; translate: 0 var(--rise-sm); } }
+  @media (prefers-reduced-motion: reduce) { .grid > li.pop { animation: none; } .f::before, .sort :global(.arw) { transition: none; } }
+  .grid > li[hidden] { display: none; }
+  .grid { display: grid; gap: var(--s-2); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1400px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

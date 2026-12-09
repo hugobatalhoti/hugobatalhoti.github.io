@@ -1,0 +1,48 @@
+---
+/** Figura do artigo: o braço "no trilho" (reto) contra o braço com cotovelo (arco). */
+---
+
+<figure class="arm">
+  <svg viewBox="0 0 640 240" role="img" aria-labelledby="arm-t arm-d">
+    <title id="arm-t">Trilho contra cotovelo</title>
+    <desc id="arm-d">Dois menus lado a lado. No da esquerda, o cursor anda em linha reta até a lista, como se o braço estivesse preso num trilho. No da direita, o cursor faz um arco para baixo, como a mão de verdade, e passa por cima de outra categoria.</desc>
+    <g class="menu">
+      <rect x="16" y="40" width="112" height="36" rx="12" class="on" />
+      <rect x="16" y="84" width="112" height="36" rx="12" />
+      <rect x="16" y="128" width="112" height="36" rx="12" />
+      <rect x="168" y="40" width="136" height="124" rx="16" class="panel" />
+      <path d="M44 58 H96" class="bar on" /><path d="M44 102 H88" class="bar" /><path d="M44 146 H92" class="bar" />
+      <path d="M192 64 H272 M192 88 H260 M192 112 H268 M192 136 H252" class="bar list" />
+      <path d="M92 58 H176" class="trail" />
+      <circle cx="92" cy="58" r="5" class="dot" />
+    </g>
+    <g class="menu" transform="translate(336 0)">
+      <rect x="16" y="40" width="112" height="36" rx="12" class="on" />
+      <rect x="16" y="84" width="112" height="36" rx="12" class="hit" />
+      <rect x="16" y="128" width="112" height="36" rx="12" />
+      <rect x="168" y="40" width="136" height="124" rx="16" class="panel" />
+      <path d="M44 58 H96" class="bar on" /><path d="M44 102 H88" class="bar" /><path d="M44 146 H92" class="bar" />
+      <path d="M192 64 H272 M192 88 H260 M192 112 H268 M192 136 H252" class="bar list" />
+      <path d="M92 58 Q150 66 176 112" class="trail" />
+      <circle cx="92" cy="58" r="5" class="dot" />
+    </g>
+    <text x="16" y="208" class="cap">Trilho: reto, como o menu espera</text>
+    <text x="352" y="208" class="cap">Cotovelo: arco, como a mão faz</text>
+  </svg>
+  <figcaption>O menu foi pensado para o movimento da esquerda. A mão faz o da direita, e acaba tocando a categoria do meio.</figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  .menu rect { fill: none; stroke: var(--border-strong); stroke-width: var(--border-w); }
+  .menu rect.on { fill: var(--bg-elev-2); }
+  .menu rect.hit { fill: var(--bg-elev-2); stroke: var(--text-muted); }
+  .menu rect.panel { fill: var(--bg-elev); }
+  .bar { stroke: var(--text-subtle); stroke-width: 6; stroke-linecap: round; fill: none; }
+  .bar.on { stroke: var(--text); }
+  .bar.list { stroke: var(--border-strong); }
+  .trail { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 6; }
+  .dot { fill: var(--text); }
+  .cap { fill: var(--text-muted); font: var(--fw-medium) var(--fs-xs) var(--font-sub); }
+  figcaption { margin-top: var(--s-3); font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+</style>

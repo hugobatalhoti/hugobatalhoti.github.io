@@ -1,0 +1,22 @@
+---
+/** Números em destaque: valor grande em branco, rótulo em cinza. */
+interface Item { value: string; label: string }
+interface Props { items: Item[]; caption?: string }
+const { items, caption } = Astro.props;
+---
+
+<figure class="st">
+  <dl>
+    {items.map((it) => <div><dd>{it.value}</dd><dt>{it.label}</dt></div>)}
+  </dl>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  dl { display: grid; gap: var(--s-5); margin: 0; }
+  dl > div { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: var(--border-w) solid var(--border); }
+  dd { margin: 0; order: -1; font: var(--fw-semibold) var(--fs-xl) / var(--lh-tight) var(--font-sub); white-space: nowrap; letter-spacing: var(--tracking-inter-lg); color: var(--text); font-variant-numeric: tabular-nums; }
+  dt { font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+  figcaption { margin-top: var(--s-4); font: var(--fw-regular) var(--fs-xs) / var(--lh-small) var(--font-sub); color: var(--text-subtle); }
+  @media (min-width: 640px) { dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

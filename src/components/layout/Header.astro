@@ -17,6 +17,8 @@ const links = [
   { id: 'about', clique: 'menu_sobre', label: d.nav.about, icon: 'user' },
   { id: 'services', clique: 'menu_servicos', label: d.nav.services, icon: 'sparkles' },
 ];
+/** Blog só existe em português */
+const blog = lang === 'pt' ? { id: 'blog', clique: 'menu_blog', label: d.foot.blog, icon: 'book-open' } : null;
 ---
 
 <header class="hdr" data-hdr>
@@ -24,6 +26,7 @@ const links = [
     <Lockup href={home} label={d.a11y.home} clique="menu_inicio" />
     <nav class="nav" aria-label={d.a11y.mainNav}>
       {links.map((l, i) => <a href={`${home}#${l.id}`} style={`view-transition-name: nav-${i}`} data-clique={l.clique}>{l.label}</a>)}
+      {blog && <a href={`${home}#${blog.id}`} style="view-transition-name: nav-blog" data-clique={blog.clique}>{blog.label}</a>}
     </nav>
     <div class="ctrls">
       <nav class="tog" aria-label={d.a11y.lang} data-v={lang}>
@@ -52,6 +55,7 @@ const links = [
 
 <nav class="mnav" id="mnav" aria-label={d.a11y.menu} data-mnav inert>
   {links.map((l) => <a class="lnk" href={`${home}#${l.id}`} data-clique={l.clique}><Icon name={l.icon} /><span>{l.label}</span></a>)}
+  {blog && <a class="lnk" href={`${home}#${blog.id}`} data-clique={blog.clique}><Icon name={blog.icon} /><span>{blog.label}</span></a>}
   <a class="btn btn-primary btn-lg" href={SITE.whatsapp} target="_blank" rel="noopener" data-clique="whatsapp_menu">
     <Icon name="whatsapp" /><span>{d.contact.wa}</span><span class="sr-only">{d.a11y.newTab}</span>
   </a>
@@ -93,6 +97,7 @@ const links = [
   :global(html.has-intro) .nav a:nth-child(1) { --n: 0; }
   :global(html.has-intro) .nav a:nth-child(2) { --n: 1; }
   :global(html.has-intro) .nav a:nth-child(3) { --n: 2; }
+  :global(html.has-intro) .nav a:nth-child(4) { --n: 3; }
   :global(html.has-intro) .ctrls > :nth-child(1) { --n: 3; }
   :global(html.has-intro) .ctrls > :nth-child(2) { --n: 4; }
   :global(html.has-intro) .ctrls > :nth-child(3) { --n: 4; }

@@ -37,6 +37,7 @@ const socials = [
             <li><a href={`${home}#work`} data-clique="menu_rodape_projetos">{d.nav.work}</a></li>
             <li><a href={`${home}#about`} data-clique="menu_rodape_sobre">{d.nav.about}</a></li>
             <li><a href={`${home}#services`} data-clique="menu_rodape_servicos">{d.nav.services}</a></li>
+            {lang === 'pt' && <li><a href="/blog/" data-clique="menu_rodape_blog">{d.foot.blog}</a></li>}
           </ul>
         </div>
         <div>
