@@ -84,6 +84,11 @@ const meta = [
     <a class="btn btn-secondary btn-sm" href={`${path(lang, '/')}#work`} data-back data-rv data-clique="voltar_projetos_case"><Icon name="arrow-left" /><span>{d.case.back}</span></a>
     <SplitText text={data.name} as="h1" />
     <p class="case-desc" data-rv>{copy.desc}</p>
+    {data.live && (
+      <a class="btn btn-primary btn-sm case-live" href={data.live.url} target="_blank" rel="noopener" data-rv data-clique="foldfy_site_topo_case">
+        <span>{data.live.label[lang]}</span><Icon name="arrow-up" class="i-up" /><span class="sr-only">{d.a11y.newTab}</span>
+      </a>
+    )}
     {copy.badge && <p class="case-badge" data-rv><Tag icon="info" text={copy.badge} /></p>}
     <dl class="meta" data-rv>
       {
@@ -452,6 +457,7 @@ const meta = [
   .case-head { padding: var(--s-6) 0 var(--s-5); }
   .case-head :global(h1) { margin-top: var(--s-5); font-size: var(--fs-3xl); }
   .case-badge { margin-top: var(--s-4); }
+  .case-live { margin-top: var(--s-4); }
   .case-desc { margin-top: var(--s-3); font: var(--fw-regular) var(--fs-lg) / var(--lh-body) var(--font-sub); color: var(--text-muted); max-width: var(--measure-wide); text-wrap: pretty; }
   .meta {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-5);
@@ -675,6 +681,12 @@ const meta = [
   }
   @media (min-width: 960px) {
     .case-cover { height: var(--cover-h-lg); }
+    /* botão do projeto no ar: coluna da direita, na altura da descrição */
+    .case-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); align-items: start; }
+    .case-head > :global(*) { grid-column: 1 / -1; }
+    .case-head > :global(.case-desc), .case-head > :global(.case-badge) { grid-column: 1; }
+    .case-head > :global([data-back]) { justify-self: start; }
+    .case-head > :global(.case-live) { grid-column: 2; grid-row: 3; align-self: end; margin-top: 0; }
     .blk-g { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); gap: var(--s-8); }
     .blk-g .blk-tag { position: sticky; top: calc(var(--header-h) + var(--s-5)); align-self: start; justify-self: start; }
     .sgroup { grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); gap: var(--s-8); }

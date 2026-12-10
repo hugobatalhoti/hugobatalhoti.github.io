@@ -7,6 +7,10 @@ onColor: "#FFFFFF"
 kind: desk
 platformIcon: layout-dashboard
 
+live:
+  url: https://foldfy.app
+  label: { pt: Acessar a Foldfy, en: Visit Foldfy }
+
 card:
   desktop: ./img/foldfy-capa-carteiras.jpg
   mobile: ./img/foldfy-capa-carteiras.jpg

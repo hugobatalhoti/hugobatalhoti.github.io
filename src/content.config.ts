@@ -85,6 +85,8 @@ const cases = defineCollection({
       prototype: z.boolean().default(false),
       /** protótipo de sistema para computador (telas em components/case/foldfy/proto.ts) */
       deskPrototype: z.boolean().default(false),
+      /** projeto no ar: botão no topo do case, ao lado da descrição */
+      live: z.object({ url: z.string().url(), label: z.object({ pt: z.string(), en: z.string() }) }).optional(),
       /** site inteiro navegável no lugar da seção Telas (SitePreview.astro) */
       sitePreview: z.boolean().default(false),
       /** print da página inteira, rolado dentro de uma janela de navegador */
