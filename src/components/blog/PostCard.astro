@@ -2,13 +2,13 @@
 /** Card de artigo: capa, categoria, data e título. Usado na lista do blog, nos relacionados e (depois) na home. */
 import type { CollectionEntry } from 'astro:content';
 import Pic from '../ui/Pic.astro';
-interface Props { post: CollectionEntry<'blog'> }
-const { post } = Astro.props;
+interface Props { post: CollectionEntry<'blog'>; clique?: string }
+const { post, clique = `blog_card_${post.id}` } = Astro.props;
 const d = post.data;
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<a class="card" href={`/blog/${post.id}/`} data-clique={`blog_card_${post.id}`}>
+<a class="card" href={`/blog/${post.id}/`} data-clique={clique}>
   <div class="cv"><Pic src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 960px) 28rem, (min-width: 640px) 45vw, 90vw" /></div>
   <div class="bd">
     <span class="chip">{d.tags[0]}</span>

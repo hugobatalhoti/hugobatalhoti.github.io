@@ -57,7 +57,7 @@ const ld = {
     <div class="cover"><Pic src={d.cover} alt={d.coverAlt} widths={[640, 960, 1280, 1600, 2160, 2800]} sizes="100vw" priority /></div>
 
     <header class="head container" data-seq>
-      <a class="btn btn-secondary btn-sm" href="/blog/" id="voltar" data-rv data-clique="voltar_blog"><Icon name="arrow-left" /><span>Todos os artigos</span></a>
+      <a class="btn btn-secondary btn-sm" href="/blog/" id="voltar" data-rv data-clique="blog_artigo_voltar"><Icon name="arrow-left" /><span>Todos os artigos</span></a>
       <span class="chip tagc" data-rv>{d.tags[0]}</span>
       <h1 class="display" data-rv>{d.title}</h1>
       <p class="sub" data-rv>{d.description}</p>
@@ -90,6 +90,14 @@ const ld = {
               var l = a.querySelector("span"); if (l) l.textContent = "Voltar ao início";
             }
           })();
+        </script>
+        <!-- cliques em links de case e de contato escritos no texto (inclusive em artigos futuros) -->
+        <script is:inline>
+          document.querySelectorAll(".prose a[href]").forEach(function (a) {
+            var nosso = a.hostname === location.hostname || a.hostname === "hugobatalhoti.com.br";
+            if (nosso && /^\/(en\/)?cases\//.test(a.pathname)) a.setAttribute("data-clique", "blog_artigo_case");
+            else if (/^(mailto:|https?:\/\/(wa\.me|api\.whatsapp\.com)\/)/.test(a.href)) a.setAttribute("data-clique", "blog_artigo_contato");
+          });
         </script>
         <!-- cada bloco do texto entra ao rolar, como na home (roda antes do main.ts, que lê os [data-rv]) -->
         <script is:inline>document.querySelectorAll(".prose > *").forEach(function (el) { el.setAttribute("data-rv", ""); });</script>

@@ -32,7 +32,7 @@ const cats = [...new Set(posts.map((p) => p.data.tags[0]))];
       <button type="button" class="f sort" data-sort="desc" aria-label="Ordenar por data: mais recentes primeiro"><span>Data de postagem</span><Icon name="arrow-down" class="arw" /></button>
     </div>
     <ul class="grid" id="posts">
-      {posts.map((p) => <li data-cat={p.data.tags[0]} data-t={p.data.date.getTime()}><PostCard post={p} /></li>)}
+      {posts.map((p) => <li data-cat={p.data.tags[0]} data-t={p.data.date.getTime()}><PostCard post={p} clique="blog_card_artigo" /></li>)}
     </ul>
   </section>
 </Base>
