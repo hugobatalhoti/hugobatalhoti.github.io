@@ -1,0 +1,59 @@
+---
+title: "O teclado do iPhone muda sem você ver"
+description: "Enquanto você digita, o teclado aumenta a área de toque de algumas teclas. A tela continua igual, e é por isso que ninguém percebe."
+date: 2026-12-18
+tags: ["Usabilidade", "Interação", "Mobile", "Teclado"]
+cover: ../../assets/blog/teclado-invisivel/capa.jpg
+coverAlt: "Ilustração de um grupo de teclas com um contorno azul tracejado maior em volta da tecla A, invadindo o espaço do Q, do W, do S e do Z, e um círculo que representa a ponta do dedo"
+video: "https://www.instagram.com/reel/DhFyRCKNZLN/"
+order: 7
+minutes: 4
+---
+import KeyboardFigure from '../../components/blog/KeyboardFigure.astro';
+import IconList from '../../components/blog/IconList.astro';
+
+Imagine que você está escrevendo "uva". Já tocou no U e no V, e o próximo toque vai ser no A. O que você não vê é que o teclado do iPhone calcula, a cada letra, qual tecla é a mais provável e dá a ela mais área de toque do que às vizinhas.
+
+## O que acontece por baixo da tela
+
+A tecla A continua do mesmo tamanho. O que cresce é a **área de toque**: a região que aceita o seu dedo para aquela letra. Ela é invisível, e o teclado a recalcula a cada letra digitada.
+
+<KeyboardFigure />
+
+Ken Kocienda, engenheiro que criou o teclado do primeiro iPhone, conta o exemplo em inglês: depois do T e do H, a tecla E fica maior para o software, mesmo sem mudar na tela. Ela toma um pouco de área das teclas ao redor, como o R, o W e o D. O "uva" acima é só o mesmo raciocínio em português.
+
+## Como isso aparece na patente
+
+A Apple pediu a patente em 2008, e ela foi concedida em 2012 (US 8.232.973). O texto descreve teclas com um tamanho exibido fixo e uma região de toque, que não aparece na tela e muda de tamanho. A cada toque, o sistema atualiza essas regiões de acordo com a sequência digitada e com a probabilidade de cada tecla ser a próxima.
+
+A mesma patente também prevê mostrar a letra ampliada acima do dedo antes de você soltar. Kocienda diz que esse balão foi uma peça importante: mesmo errando um pouco o toque, você via a letra certa aparecer e sentia que digitava bem.
+
+## Por que esconder
+
+Aqui entra uma leitura minha, não uma afirmação da Apple. Se a tecla crescesse na tela a cada letra, o teclado ficaria se mexendo debaixo do dedo, e a pessoa perderia a referência de onde cada letra está. Mudar só a área de toque dá a ajuda sem tirar o teclado do lugar. Kocienda descreve a mesma ideia: a forma das teclas não muda para quem digita, mas muda para o software.
+
+## Quando a ajuda atrapalha
+
+Em 2010, pesquisadores da Microsoft Research (Gunawardana, Paek e Meek) estudaram esse tipo de ajuda. A conclusão do artigo é que uma versão agressiva demais pode impedir a pessoa de digitar o que queria, porque quebra o que ela espera de um teclado. Os autores propuseram um método "ancorado", que mantém a ajuda sem desrespeitar essas expectativas, e relataram que ele reduziu os erros de digitação em relação ao estado da arte da época.
+
+## O que isso ensina
+
+<IconList label="O que levar para o seu produto" items={[
+  { icon: "hand", title: "A área de toque pode ser maior que o desenho", text: "Quando você sabe qual ação é a mais provável, dá para facilitar o acerto sem mudar a tela." },
+  { icon: "scale", title: "Ajuda demais vira obstáculo", text: "Se a área aumenta tanto que a pessoa não consegue tocar no que escolheu, a ajuda deixou de ajudar." },
+  { icon: "eye-off", title: "O melhor detalhe é o que ninguém vê", text: "Quando funciona, a pessoa não percebe a ajuda. Ela só acha que digita bem." },
+]} />
+
+## O que isso não diz
+
+- A patente e a entrevista de Kocienda descrevem o primeiro iPhone. A Apple não publica como o teclado funciona hoje, então não dá para dizer que cada detalhe continua igual.
+- O artigo da Microsoft mostra que existe um limite e propõe uma solução. Ele não diz que a Apple passou do limite.
+- O exemplo "uva" é uma ilustração. O texto da patente e a entrevista não citam essa palavra.
+
+## Fontes
+
+<IconList compact label="Fontes" items={[
+  { title: "iMore (2018): Rene Ritchie entrevista Ken Kocienda sobre o livro Creative Selection", href: "https://www.imore.com/creative-selection-best-book-ever-written-about-apple" },
+  { title: "Patente US 8.232.973 (Apple): word recommendations for text input", href: "https://patents.google.com/patent/US8232973B2/en" },
+  { title: "Gunawardana, Paek e Meek (IUI 2010): Usability Guided Key-Target Resizing for Soft Keyboards", href: "https://dl.acm.org/doi/10.1145/1719970.1719986" },
+]} />

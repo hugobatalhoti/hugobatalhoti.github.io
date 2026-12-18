@@ -1,0 +1,51 @@
+---
+/** Figura do artigo do teclado: o que a pessoa vê (teclas iguais) e o que o teclado calcula (depois de U e V, a área de toque do A cresce e toma espaço do Q, do W, do S e do Z). */
+---
+
+<figure class="kf">
+  <svg viewBox="0 0 520 262" role="img" aria-labelledby="kf-t kf-d">
+    <title id="kf-t">O teclado na tela e a área de toque por baixo</title>
+    <desc id="kf-d">À esquerda, seis teclas na tela, Q, W, E, A, S, D, Z, X e C, todas do mesmo tamanho. À direita, as mesmas teclas, com um contorno azul tracejado em volta do A, maior que a tecla e invadindo o espaço do Q, do W, do S e do Z.</desc>
+    <text x="20" y="28" class="cap">O que você vê</text><text x="280" y="28" class="cap">Depois de U e V</text>
+      <g class="keys" transform="translate(20 52)">
+      <rect x="0" y="0" width="52" height="52" rx="10" class="k" /><text x="26.0" y="33" class="l">Q</text>
+      <rect x="60" y="0" width="52" height="52" rx="10" class="k" /><text x="86.0" y="33" class="l">W</text>
+      <rect x="120" y="0" width="52" height="52" rx="10" class="k" /><text x="146.0" y="33" class="l">E</text>
+      <rect x="15" y="60" width="52" height="52" rx="10" class="k" /><text x="41.0" y="93" class="l">A</text>
+      <rect x="75" y="60" width="52" height="52" rx="10" class="k" /><text x="101.0" y="93" class="l">S</text>
+      <rect x="135" y="60" width="52" height="52" rx="10" class="k" /><text x="161.0" y="93" class="l">D</text>
+      <rect x="45" y="120" width="52" height="52" rx="10" class="k" /><text x="71.0" y="153" class="l">Z</text>
+      <rect x="105" y="120" width="52" height="52" rx="10" class="k" /><text x="131.0" y="153" class="l">X</text>
+      <rect x="165" y="120" width="52" height="52" rx="10" class="k" /><text x="191.0" y="153" class="l">C</text>
+      </g>
+      <g class="keys" transform="translate(280 52)">
+      <rect x="0" y="0" width="52" height="52" rx="10" class="k" /><text x="26.0" y="33" class="l">Q</text>
+      <rect x="60" y="0" width="52" height="52" rx="10" class="k" /><text x="86.0" y="33" class="l">W</text>
+      <rect x="120" y="0" width="52" height="52" rx="10" class="k" /><text x="146.0" y="33" class="l">E</text>
+      <rect x="15" y="60" width="52" height="52" rx="10" class="k ka" /><text x="41.0" y="93" class="l la">A</text>
+      <rect x="75" y="60" width="52" height="52" rx="10" class="k" /><text x="101.0" y="93" class="l">S</text>
+      <rect x="135" y="60" width="52" height="52" rx="10" class="k" /><text x="161.0" y="93" class="l">D</text>
+      <rect x="45" y="120" width="52" height="52" rx="10" class="k" /><text x="71.0" y="153" class="l">Z</text>
+      <rect x="105" y="120" width="52" height="52" rx="10" class="k" /><text x="131.0" y="153" class="l">X</text>
+      <rect x="165" y="120" width="52" height="52" rx="10" class="k" /><text x="191.0" y="153" class="l">C</text>
+      <rect x="-17" y="28" width="116" height="116" rx="14" class="hit" /><circle cx="59" cy="107" r="17" class="tip" /><circle cx="59" cy="107" r="3" class="dot" />
+      </g>
+    <text x="20" y="250" class="note">Todas as teclas iguais, como na tela.</text>
+    <text x="280" y="250" class="note">A área de toque do A é maior.</text>
+  </svg>
+  <figcaption>Ilustração simplificada, não é o desenho real do teclado da Apple. A tecla A não muda de tamanho na tela; o contorno tracejado mostra a área que aceita o toque, que toma um pedaço do espaço do Q, do W, do S e do Z.</figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  .cap { fill: var(--text-muted); font: var(--fw-medium) var(--fs-sm) var(--font-sub); }
+  .k { fill: var(--bg-elev-2); stroke: var(--border-strong); stroke-width: var(--border-w); }
+  .ka { stroke: var(--text-muted); }
+  .l { fill: var(--text-muted); font: var(--fw-semibold) var(--fs-base) var(--font-sub); text-anchor: middle; }
+  .la { fill: var(--text); }
+  .tip { fill: var(--text); fill-opacity: 0.1; stroke: var(--text-subtle); stroke-width: var(--border-w); }
+  .dot { fill: var(--text); }
+  .hit { fill: var(--brand-blue); fill-opacity: 0.14; stroke: var(--brand-blue); stroke-width: 2; stroke-dasharray: 6 5; }
+  .note { fill: var(--text-subtle); font: var(--fw-regular) var(--fs-xs) var(--font-sub); }
+  figcaption { margin-top: var(--s-3); font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+</style>
