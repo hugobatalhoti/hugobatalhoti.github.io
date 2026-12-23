@@ -309,6 +309,10 @@
       scroll-padding-inline: var(--gutter);
     }
     .projects::-webkit-scrollbar { display: none; }
+    /* com mouse: dá para segurar e arrastar (no toque, o navegador já faz) */
+    @media (hover: hover) and (pointer: fine) { .projects, .projects a { cursor: grab; } }
+    .projects.dragging { scroll-snap-type: none; user-select: none; }
+    .projects.dragging, .projects.dragging a { cursor: grabbing; }
     /* celular: o card ocupa quase toda a largura; do próximo aparece só uma pontinha (32px) */
     .projects li { flex: 0 0 calc(100% - var(--s-6)); scroll-snap-align: start; }
     @media (min-width: 640px) {
@@ -595,6 +599,44 @@
     track.addEventListener('scroll', syncNav, { passive: true });
     addEventListener('resize', syncNav);
     syncNav();
+
+    // arrastar com o mouse: acompanha o ponteiro e, ao soltar, encaixa no card
+    let drag = null, dragged = false, settle;
+    const release = () => { clearTimeout(settle); track.classList.remove('dragging'); };
+    track.addEventListener('dragstart', e => e.preventDefault());   // senão o navegador arrasta a imagem/link
+    track.addEventListener('pointerdown', e => {
+      dragged = false;
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      clearTimeout(settle);
+      drag = { x: e.clientX, left: track.scrollLeft };
+    });
+    addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!dragged && Math.abs(dx) < 6) return;                        // até 6px ainda é um clique
+      dragged = true;
+      track.classList.add('dragging');
+      track.scrollLeft = drag.left - dx;
+    });
+    const drop = e => {
+      if (!drag) return;
+      const from = drag.left, dx = e.clientX - drag.x;
+      drag = null;
+      if (!dragged) { release(); return; }
+      const max = track.scrollWidth - track.clientWidth;
+      const cards = [...track.children];
+      const stops = cards.map(li => Math.min(li.offsetLeft - cards[0].offsetLeft, max));
+      const near = x => stops.reduce((best, p, i) => Math.abs(p - x) < Math.abs(stops[best] - x) ? i : best, 0);
+      let i = near(track.scrollLeft);
+      // um puxão curto (mais de 40px) já passa para o card vizinho
+      if (Math.abs(dx) > 40 && i === near(from)) i = Math.max(0, Math.min(stops.length - 1, i - Math.sign(dx)));
+      track.scrollTo({ left: stops[i], behavior: calm ? 'auto' : 'smooth' });
+      settle = setTimeout(release, 600);
+    };
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', drop);
+    // quem arrastou não quer abrir o projeto
+    track.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
 
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
