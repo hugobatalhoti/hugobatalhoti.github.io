@@ -1,0 +1,69 @@
+---
+title: "De onde vem a seta do Enter"
+description: "A seta torta da tecla de pular linha é o desenho de duas ações da máquina de escrever. O celular não tem papel nem alavanca, e o ícone continua lá."
+date: 2026-12-22
+tags: ["Interface", "Ícones", "Teclado", "Mobile"]
+cover: ../../assets/blog/seta-do-enter/capa.jpg
+coverAlt: "Ilustração de uma tecla escura com o ícone da tecla Enter em branco: uma seta que desce e dobra para a esquerda"
+video: "https://www.instagram.com/reel/DhQFcEtg2h9/"
+order: 8
+minutes: 4
+---
+import EnterFigure from '../../components/blog/EnterFigure.astro';
+import IconList from '../../components/blog/IconList.astro';
+
+Abra o teclado do celular e olhe a tecla que pula para a linha de baixo. Em muitos teclados Android ela mostra uma seta que desce e dobra para a esquerda. Esse desenho foi criado para uma máquina que você provavelmente nunca usou.
+
+## O que a máquina de escrever fazia no fim da linha
+
+Numa máquina de escrever antiga, o papel ficava num carro que andava um pouco para o lado a cada letra. Quando faltavam poucos caracteres para a margem direita, um sininho tocava, para avisar que era hora de terminar a palavra.
+
+Aí a pessoa usava uma alavanca. Ela fazia duas coisas ao mesmo tempo: o carro voltava para o começo da linha e o papel subia, deixando a próxima linha pronta para receber o texto. Descer uma linha e voltar ao começo eram dois movimentos, acionados por um gesto só.
+
+## Dois movimentos, uma seta
+
+A Wikipédia registra que o símbolo ↵ foi criado para comunicar essa combinação: voltar o carro e avançar uma linha. É o mesmo desenho que aparece até hoje na tecla.
+
+<EnterFigure />
+
+Ao olhar de novo, dá para ler a seta como as duas ações dentro dela: o traço vertical é o papel que muda de linha, e o traço que volta para a esquerda é o carro retornando ao começo.
+
+## Por que ela ainda está no celular
+
+Hoje não existe papel nem alavanca, e mesmo assim a tecla do celular que pula de linha mostra esse desenho. A razão mais simples é herança. A tecla nasceu na máquina de escrever, passou para o teclado do computador, e o teclado do celular segue o jeito de teclado que as pessoas já conheciam. O desenho acompanhou o hábito.
+
+Um detalhe que ajuda a entender o que a tecla faz de fato: no celular, o envio de mensagem costuma ficar num botão separado, e essa tecla só pula a linha. No WhatsApp para Android existe até uma opção, em Configurações, Conversas, chamada "Enter is send" (nome na central de ajuda em inglês). Ligada, tocar na tecla envia a mensagem em vez de pular a linha.
+
+## Return e Enter não são a mesma tecla
+
+Nos computadores, existem duas teclas parentes. A **Return** vem direto da máquina de escrever: voltar o carro e descer a linha. A **Enter** é uma invenção do computador e, em geral, executa a ação principal da tela, como confirmar um botão selecionado ou rodar um comando. Hoje as duas costumam fazer o mesmo, e em muitos notebooks são uma só.
+
+Essa diferença ajuda a entender por que a tecla se comporta de um jeito num programa e de outro em outro: ela herdou dois papéis, e o aplicativo pode tratar cada um à sua maneira. Essa última parte é uma leitura minha.
+
+## O mesmo vale para a calculadora
+
+O vídeo cita outro caso do mesmo tipo: a calculadora do celular. Os números ficam em quatro fileiras, com 7, 8 e 9 em cima, como nas calculadoras de mesa. A Wikipédia conta que esse arranjo de quatro fileiras apareceu numa máquina de somar, a Sundstrand, em 1911. O telefone de teclas, que veio depois, usa a ordem invertida, com 1, 2 e 3 em cima.
+
+## O que levar para o seu produto
+
+<IconList label="O que levar para o seu produto" items={[
+  { icon: "history", title: "Um ícone pode contar uma história que ninguém lembra", text: "A seta do Enter continua entendida por hábito, mesmo sem o objeto que a originou." },
+  { icon: "keyboard", title: "O rótulo da tecla diz o que ela faz", text: "Se a mesma tecla pula a linha num app e envia em outro, a pessoa precisa de uma pista clara, como o botão de enviar separado." },
+  { icon: "copy-check", title: "Copiar um padrão conhecido reduz o esforço", text: "Quem usa já sabe onde está cada número na calculadora. Mudar a ordem sem motivo cria erro." },
+]} />
+
+## O que isso não diz
+
+- As fontes explicam a origem do símbolo e a história das teclas. Nenhuma delas diz quem decidiu manter a seta no teclado do celular. Que o celular \"copiou\" o teclado do computador é a minha leitura do caminho, não uma afirmação documentada.
+- O ícone muda entre sistemas e campos. No iPhone, a tecla costuma mostrar a palavra \"return\" em vez da seta, e em muitos teclados o ícone vira \"enviar\" ou \"buscar\" conforme o campo. O que descrevi vale para o teclado de mensagem em Android.
+- A fonte principal é a Wikipédia, que serve para localizar a história, mas não substitui documento da época.
+
+## Fontes
+
+<IconList compact label="Fontes" items={[
+  { title: "Wikipédia (en): Carriage return, sobre a alavanca da máquina de escrever e o símbolo ↵", href: "https://en.wikipedia.org/wiki/Carriage_return" },
+  { title: "Wikipédia (en): Enter and return keys, sobre Return, Enter e o símbolo U+23CE", href: "https://en.wikipedia.org/wiki/Enter_key" },
+  { title: "Wikipédia (en): Typewriter, sobre o sino perto da margem direita", href: "https://en.wikipedia.org/wiki/Typewriter" },
+  { title: "Wikipédia (en): Keypad, sobre o arranjo de quatro fileiras da calculadora", href: "https://en.wikipedia.org/wiki/Keypad" },
+  { title: "WhatsApp (central de ajuda): como configurar a tecla Enter", href: "https://faq.whatsapp.com/1159217535009237/?cms_platform=android" },
+]} />

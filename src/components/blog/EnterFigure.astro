@@ -1,0 +1,39 @@
+---
+/** Figura do artigo do Enter: as duas ações da alavanca da máquina de escrever (descer a linha e voltar ao começo) somadas viram o desenho da tecla. Mesmo desenho da capa: parte vertical em branco, parte horizontal em azul. */
+---
+
+<figure class="ef">
+  <svg viewBox="0 0 520 190" role="img" aria-labelledby="ef-t ef-d">
+    <title id="ef-t">Descer uma linha mais voltar ao começo é igual ao ícone da tecla Enter</title>
+    <desc id="ef-d">Três quadros. No primeiro, uma seta para baixo, que representa descer o papel uma linha. No segundo, uma seta para a esquerda, que representa voltar ao começo da linha. No terceiro, as duas juntas: uma seta que desce e dobra para a esquerda, o ícone da tecla Enter.</desc>
+    <text x="80" y="28" class="cap" text-anchor="middle">Descer a linha</text>
+    <text x="260" y="28" class="cap" text-anchor="middle">Voltar ao começo</text>
+    <text x="440" y="28" class="cap" text-anchor="middle">A tecla</text>
+
+    <rect x="20" y="52" width="120" height="120" rx="14" class="k" />
+    <path d="M80 88 V136 M70 126 L80 136 L90 126" class="v" />
+
+    <rect x="200" y="52" width="120" height="120" rx="14" class="k" />
+    <path d="M284 112 H236 M246 102 L236 112 L246 122" class="h" />
+
+    <rect x="380" y="52" width="120" height="120" rx="14" class="k ka" />
+    <path d="M464 87 V127" class="v" />
+    <path d="M464 127 H416 M426 117 L416 127 L426 137" class="h" />
+
+    <text x="170" y="120" class="op" text-anchor="middle">+</text>
+    <text x="350" y="120" class="op" text-anchor="middle">=</text>
+  </svg>
+  <figcaption>Ilustração simplificada. Na máquina de escrever, a mesma alavanca fazia os dois movimentos. O ícone da tecla desenha os dois na mesma seta: a parte que desce e a parte que volta.</figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  .cap { fill: var(--text-muted); font: var(--fw-medium) var(--fs-sm) var(--font-sub); }
+  .op { fill: var(--text-muted); font: var(--fw-medium) var(--fs-xl) var(--font-sub); }
+  .k { fill: var(--bg-elev-2); stroke: var(--border-strong); stroke-width: var(--border-w); }
+  .ka { stroke: var(--text-muted); }
+  .v, .h { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .v { stroke: var(--text); }
+  .h { stroke: var(--brand-blue); }
+  figcaption { margin-top: var(--s-3); font: var(--fw-regular) var(--fs-sm) / var(--lh-small) var(--font-sub); color: var(--text-muted); }
+</style>
